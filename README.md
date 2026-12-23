@@ -105,7 +105,9 @@ stand-in for the Messages API on the host (so no account was used):
   interface.
 - **x86_gcc2**, RenkuOS VAIO P image 2026.12.15-2 in QEMU: ready, waiting,
   approving, finished, Alt-T (a shell in the project's folder), Alt-←.
-- **arm64**: builds; not run yet.
+- **arm64**, RenkuOS CI image hrev60072+2419 in QEMU, with nodejs_bin
+  24.21.0-4: ready, waiting, approving, finished, Alt-T (a shell in the
+  project's folder).
 
 ## License
 

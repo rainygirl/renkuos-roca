@@ -98,7 +98,8 @@ PermissionRequest, PostToolUse, Stop, StopFailure, SessionEnd)이 들어 있고,
   한국어 화면.
 - **x86_gcc2**, RenkuOS VAIO P 이미지 2026.12.15-2, QEMU: 준비, 답변 대기, 승인,
   완료, Alt-T(프로젝트 폴더의 셸), Alt-←.
-- **arm64**: 빌드됨, 아직 실행해 보지 않음.
+- **arm64**, RenkuOS CI 이미지 hrev60072+2419, QEMU, nodejs_bin 24.21.0-4:
+  준비, 답변 대기, 승인, 완료, Alt-T(프로젝트 폴더의 셸).
 
 ## 라이선스
 

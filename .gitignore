@@ -1,0 +1,4 @@
+# cross-built binaries and packages (tools/cross-build.sh, tools/make-hpkg.sh)
+dist/
+AGENTS.md
+AGENTS.ko.md

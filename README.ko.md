@@ -22,22 +22,28 @@ Claude Code는 R Oca에 들어 있지 않습니다.
 
 ## 설치
 
-Docker와 RenkuOS 빌드 컨테이너가 있는 작업용 컴퓨터에서 바이너리와 패키지를
-만듭니다.
+RenkuOS 패키지 저장소(pkgman.rainygirl.com)에서:
+
+| | |
+| --- | --- |
+| x86_64, arm64 | `pkgman install roca` |
+| x86_gcc2 | `pkgman install roca_x86` |
+
+Deskbar → Applications에서 **R Oca**를 실행합니다. 그다음 Claude Code를
+설치합니다:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/rainygirl/renkuos-claude-cli/main/install.sh | sh
+```
+
+### 소스에서 빌드
+
+Docker와 RenkuOS 빌드 컨테이너가 있는 작업용 컴퓨터에서:
 
 ```sh
 tools/cross-build.sh x86_64      # 또는 arm64, x86_gcc2
 tools/make-hpkg.sh x86_64        # dist/roca-1.0.0-1-x86_64.hpkg
 ```
-
-RenkuOS 머신에서:
-
-```sh
-pkgman install ./roca-1.0.0-1-x86_64.hpkg
-```
-
-Deskbar → Applications에서 **R Oca**를 실행합니다. x86_gcc2의 패키지 이름은
-`roca_x86-1.0.0-1-x86_gcc2.hpkg`입니다.
 
 RenkuOS에서 `haiku_devel`이 설치되어 있으면 `make`로도 빌드됩니다(gcc2
 하이브리드에서는 `setarch x86 make`).

@@ -23,22 +23,27 @@ puts `claude` on the PATH. Without it the first tab says so and stays a shell.
 
 ## Install
 
-Build the binary and the package on a workstation with Docker and the RenkuOS
-build containers:
+From the RenkuOS package repository (pkgman.rainygirl.com):
+
+| | |
+| --- | --- |
+| x86_64, arm64 | `pkgman install roca` |
+| x86_gcc2 | `pkgman install roca_x86` |
+
+then start **R Oca** from Deskbar -> Applications. Then install Claude Code:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/rainygirl/renkuos-claude-cli/main/install.sh | sh
+```
+
+### From source
+
+On a workstation with Docker and the RenkuOS build containers:
 
 ```sh
 tools/cross-build.sh x86_64      # or arm64, x86_gcc2
 tools/make-hpkg.sh x86_64        # dist/roca-1.0.0-1-x86_64.hpkg
 ```
-
-then, on the RenkuOS machine:
-
-```sh
-pkgman install ./roca-1.0.0-1-x86_64.hpkg
-```
-
-and start **R Oca** from Deskbar -> Applications. On x86_gcc2 the package is
-`roca_x86-1.0.0-1-x86_gcc2.hpkg`.
 
 On RenkuOS itself, with `haiku_devel` installed, `make` builds it too (on a
 gcc2 hybrid, `setarch x86 make`).

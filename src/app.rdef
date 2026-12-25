@@ -1,12 +1,12 @@
 resource app_signature "application/x-vnd.rainygirl-ROca";
 
-resource app_name_catalog_entry "x-vnd.rainygirl-ROca:System name:R Oca";
+resource app_name_catalog_entry "x-vnd.rainygirl-ROca:System name:R oca";
 
 resource app_flags B_SINGLE_LAUNCH;
 
 resource app_version {
 	major	= 1,
-	middle	= 0,
+	middle	= 1,
 	minor	= 0,
 
 	/* 0 = development	1 = alpha		2 = beta
@@ -14,8 +14,8 @@ resource app_version {
 	variety	 = 5,
 	internal = 0,
 
-	short_info = "R Oca",
-	long_info = "R Oca - your projects in one window: Claude Code in the "
+	short_info = "R oca",
+	long_info = "R oca - your projects in one window: Claude Code in the "
 		"first tab, shells beside it, and a word when Claude needs you"
 };
 

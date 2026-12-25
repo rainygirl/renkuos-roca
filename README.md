@@ -1,11 +1,11 @@
 <img src="icon.png" width="64" align="left" alt="">
 
-# R Oca for RenkuOS
+# R oca for RenkuOS
 
 [한국어](README.ko.md)
 
 Your projects in one window. Each project opens in its own folder: the first
-tab runs **Claude Code**, and **+** opens a shell in the same folder. R Oca
+tab runs **Claude Code**, and **+** opens a shell in the same folder. R oca
 watches Claude through its hooks and tells you when Claude is **waiting for
 your answer** and when it **has finished**: in the project list, on the tab,
 in a strip under the terminal and, when you are looking elsewhere, with a
@@ -17,7 +17,7 @@ notification.
 
 RenkuOS (or Haiku) on x86_64, 32-bit x86 (x86_gcc2) or arm64.
 
-Claude Code itself is not part of R Oca. Install it with
+Claude Code itself is not part of R oca. Install it with
 [renkuos-claude-cli](https://github.com/rainygirl/renkuos-claude-cli), which
 puts `claude` on the PATH. Without it the first tab says so and stays a shell.
 
@@ -30,7 +30,7 @@ From the RenkuOS package repository (pkgman.rainygirl.com):
 | x86_64, arm64 | `pkgman install roca` |
 | x86_gcc2 | `pkgman install roca_x86` |
 
-then start **R Oca** from Deskbar -> Applications. Then install Claude Code:
+then start **R oca** from Deskbar -> Applications. Then install Claude Code:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/rainygirl/renkuos-claude-cli/main/install.sh | sh
@@ -51,7 +51,7 @@ gcc2 hybrid, `setarch x86 make`).
 ## Using it
 
 - **Project > Add project…** (Alt-O) picks a folder. Folders can also be
-  dropped on R Oca's icon or given on the command line: `"R Oca" ~/src/app`.
+  dropped on R oca's icon or given on the command line: `"R oca" ~/src/app`.
 - **A project's tabs open the first time you select it**, not at start-up:
   one Claude Code per project at once would be a lot for a small machine.
 - **The first tab, Claude**, runs `claude` in the project's folder. When
@@ -61,8 +61,10 @@ gcc2 hybrid, `setarch x86 make`).
 - **+** or **Alt-T** opens a shell in the project's folder. **×** on a tab, a
   middle click, or **Alt-W** closes it; you are asked first if a program is
   still running in it.
-- **Alt-→ / Alt-←** switch tabs. Copy, paste and select all are in the Edit
-  menu.
+- **Alt-→ / Alt-←** switch tabs. **Alt-C** copies the selected text, **Alt-V**
+  pastes, **Alt-A** selects all.
+- **A click on a URL** opens it in the browser, also when it runs over several
+  lines.
 - The terminal is Haiku's Terminal, so it uses Terminal's own settings: font,
   colours, encoding (set them in Terminal's preferences).
 
@@ -78,17 +80,17 @@ gcc2 hybrid, `setarch x86 make`).
 | green | **Claude has finished.** | the turn ended |
 | red | **Claude stopped with an error.** | the turn ended on an API error |
 
-Waiting, finished and error also sound a system beep ("R Oca: Claude is
-waiting", "R Oca: Claude finished"; set or silence them in the Sounds
+Waiting, finished and error also sound a system beep ("R oca: Claude is
+waiting", "R oca: Claude finished"; set or silence them in the Sounds
 preferences) and, unless that project is already in front of you, send a
-notification. Clicking the notification brings R Oca forward with that
+notification. Clicking the notification brings R oca forward with that
 project selected.
 
 How it knows: the Claude tab runs `claude --settings
 ~/config/settings/ROca/claude-settings.json`. That file holds Claude Code
 hooks (SessionStart, UserPromptSubmit, PreToolUse for AskUserQuestion,
 PermissionRequest, PostToolUse, Stop, StopFailure, SessionEnd) that run
-`"R Oca" --hook <state>`, which passes the state to the running R Oca and
+`"R oca" --hook <state>`, which passes the state to the running R oca and
 exits. Your own `~/.claude/settings.json` is not touched, and `claude` run
 by hand in a shell tab is not watched.
 

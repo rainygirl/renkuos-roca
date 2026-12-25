@@ -17,8 +17,10 @@
 
 #include "TermViewStates.h"
 
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <sys/stat.h>
 
 #include <Catalog.h>
@@ -62,7 +64,45 @@ static const uint32 kMessageCopyAbsolutePath = 'CAbs';
 static const uint32 kMessageMenuClosed = 'MClo';
 
 
-static const char* const kKnownURLProtocols = "http:https:ftp:mailto";
+static const char* const kURLPrefixes[]
+	= { "https://", "http://", "ftp://", "mailto:" };
+
+
+static int32
+FindURLPrefix(const BString& text)
+{
+	int32 first = -1;
+	for (size_t i = 0; i < B_COUNT_OF(kURLPrefixes); i++) {
+		int32 index = text.FindFirst(kURLPrefixes[i]);
+		if (index >= 0 && (first < 0 || index < first))
+			first = index;
+	}
+	return first;
+}
+
+
+// Cuts off what is not the URL's: quotes or brackets before it, punctuation
+// after it, and Korean particles ("http://localhost:3000에서").
+static void
+TrimURL(BString& text)
+{
+	text.Remove(0, FindURLPrefix(text));
+	for (int32 i = 1; i < text.Length(); i++) {
+		if ((text[i] & 0x80) != 0 && isalnum((uchar)text[i - 1])) {
+			text.Truncate(i);
+			break;
+		}
+	}
+	while (text.Length() > 0) {
+		char last = text[text.Length() - 1];
+		if (strchr(".,;:!?'*", last) == NULL
+			&& (last != ')' || text.FindFirst('(') >= 0)
+			&& (last != ']' || text.FindFirst('[') >= 0)) {
+			break;
+		}
+		text.Truncate(text.Length() - 1);
+	}
+}
 
 
 // #pragma mark - State
@@ -184,8 +224,16 @@ TermView::StandardBaseState::_StandardMouseMoved(BPoint where, int32 modifiers)
 
 TermView::DefaultState::DefaultState(TermView* view)
 	:
-	StandardBaseState(view)
+	StandardBaseState(view),
+	fOverLink(false)
 {
+}
+
+
+void
+TermView::DefaultState::Exited()
+{
+	_SetOverLink(false);
 }
 
 
@@ -473,7 +521,27 @@ TermView::DefaultState::MouseMoved(BPoint where, uint32 transit,
 	if (_CheckEnterHyperLinkState(modifiers))
 		return;
 
-	_StandardMouseMoved(where, modifiers);
+	if (_StandardMouseMoved(where, modifiers)) {
+		_SetOverLink(false);
+		return;
+	}
+
+	HyperLink link;
+	_SetOverLink(transit != B_EXITED_VIEW && dragMessage == NULL
+		&& fView->fHyperLinkState->GetURLAt(where, link));
+}
+
+
+void
+TermView::DefaultState::_SetOverLink(bool overLink)
+{
+	if (overLink == fOverLink)
+		return;
+
+	fOverLink = overLink;
+	BCursor cursor(overLink
+		? B_CURSOR_ID_FOLLOW_LINK : B_CURSOR_ID_SYSTEM_DEFAULT);
+	fView->SetViewCursor(&cursor);
 }
 
 
@@ -522,7 +590,8 @@ TermView::SelectState::SelectState(TermView* view)
 	StandardBaseState(view),
 	fSelectGranularity(SELECT_CHARS),
 	fCheckMouseTracking(false),
-	fMouseTracking(false)
+	fMouseTracking(false),
+	fPlainClick(false)
 {
 }
 
@@ -532,6 +601,7 @@ TermView::SelectState::Prepare(BPoint where, int32 modifiers)
 {
 	int32 clicks;
 	fView->Window()->CurrentMessage()->FindInt32("clicks", &clicks);
+	fPlainClick = false;
 
 	if (fView->_HasSelection()) {
 		TermPos inPos = fView->_ConvertToTerminal(where);
@@ -584,6 +654,8 @@ TermView::SelectState::Prepare(BPoint where, int32 modifiers)
 		case 1:
 			fCheckMouseTracking = true;
 			fSelectGranularity = SELECT_CHARS;
+			fPlainClick = (modifiers & (B_SHIFT_KEY | B_CONTROL_KEY
+				| B_OPTION_KEY | B_COMMAND_KEY)) == 0;
 			break;
 
 		case 2:
@@ -684,6 +756,12 @@ TermView::SelectState::MouseMoved(BPoint where, uint32 transit,
 void
 TermView::SelectState::MouseUp(BPoint where, int32 buttons)
 {
+	// A click that selected nothing opens the URL under it.
+	HyperLink link;
+	bool openLink = fPlainClick && !fMouseTracking
+		&& fView->fHyperLinkState->GetURLAt(where, link);
+
+	fPlainClick = false;
 	fCheckMouseTracking = false;
 	fMouseTracking = false;
 
@@ -708,6 +786,9 @@ TermView::SelectState::MouseUp(BPoint where, int32 buttons)
 	}
 
 	fView->_NextState(fView->fDefaultState);
+
+	if (openLink)
+		link.Open();
 }
 
 
@@ -843,6 +924,80 @@ TermView::HyperLinkState::AdjustTextAttributes(uint32 attributes)
 
 
 bool
+TermView::HyperLinkState::GetURLAt(BPoint where, HyperLink& _link)
+{
+	TerminalBuffer* textBuffer = fView->fTextBuffer;
+	BAutolock _(textBuffer);
+	TermPos pos = fView->_ConvertToTerminal(where);
+
+	UTF8Char character;
+	Attributes attr;
+	if (fView->fVisibleTextBuffer->GetChar(pos.y - fView->_LineAt(0), pos.x,
+			character, attr) == A_CHAR && attr.Hyperlink() != 0) {
+		return textBuffer->GetHyperLink(attr.Hyperlink(), _link)
+			&& FindURLPrefix(_link.Address()) == 0;
+	}
+
+	TermPos start;
+	TermPos end;
+	return _FindURL(pos, _link, start, end);
+}
+
+
+// The text buffer must be locked.
+bool
+TermView::HyperLinkState::_FindURL(const TermPos& pos, HyperLink& _link,
+	TermPos& _start, TermPos& _end)
+{
+	TerminalBuffer* textBuffer = fView->fTextBuffer;
+	if (!textBuffer->FindWord(pos, &fURLCharClassifier, false, _start, _end))
+		return false;
+
+	BString text;
+	textBuffer->GetStringFromRegion(text, _start, _end);
+	text.Trim();
+
+	// Programs that lay out their lines themselves, as Claude Code does,
+	// break a long URL at the right edge with a real line break. Put it
+	// together again: back to the line with the protocol, then on for as
+	// long as the lines are full.
+	const int32 kMaxLines = 40;
+	TermPos start;
+	TermPos end;
+	for (int32 i = 0; i < kMaxLines && FindURLPrefix(text) < 0
+			&& _start.x == 0; i++) {
+		if (!textBuffer->FindWord(TermPos(fView->fColumns - 1, _start.y - 1),
+				&fURLCharClassifier, false, start, end)) {
+			return false;
+		}
+		BString line;
+		textBuffer->GetStringFromRegion(line, start, end);
+		text.Prepend(line.Trim());
+		_start = start;
+	}
+	if (FindURLPrefix(text) < 0)
+		return false;
+
+	for (int32 i = 0; i < kMaxLines && _end.x >= fView->fColumns; i++) {
+		if (!textBuffer->FindWord(TermPos(0, _end.y + 1), &fURLCharClassifier,
+				false, start, end)) {
+			break;
+		}
+		BString line;
+		textBuffer->GetStringFromRegion(line, start, end);
+		if (FindURLPrefix(line) >= 0)
+			break;
+		text.Append(line.Trim());
+		_end = end;
+	}
+
+	TrimURL(text);
+	_link = HyperLink(text, HyperLink::TYPE_URL);
+	return true;
+}
+
+
+bool
 TermView::HyperLinkState::_GetHyperLinkAt(BPoint where, bool pathPrefixOnly,
 	HyperLink& _link, TermPos& _start, TermPos& _end)
 {
@@ -861,23 +1016,8 @@ TermView::HyperLinkState::_GetHyperLinkAt(BPoint where, bool pathPrefixOnly,
 	}
 
 	// try to get a URL first
-	BString text;
-	if (!textBuffer->FindWord(pos, &fURLCharClassifier, false, _start, _end))
-		return false;
-
-	text.Truncate(0);
-	textBuffer->GetStringFromRegion(text, _start, _end);
-	text.Trim();
-
-	// We're only happy, if it has a protocol part which we know.
-	int32 colonIndex = text.FindFirst(':');
-	if (colonIndex >= 0) {
-		BString protocol(text, colonIndex);
-		if (strstr(kKnownURLProtocols, protocol) != NULL) {
-			_link = HyperLink(text, HyperLink::TYPE_URL);
-			return true;
-		}
-	}
+	if (_FindURL(pos, _link, _start, _end))
+		return true;
 
 	// no obvious URL -- try file name
 	if (!textBuffer->FindWord(pos, fView->fCharClassifier, false, _start, _end))
@@ -903,7 +1043,7 @@ TermView::HyperLinkState::_GetHyperLinkAt(BPoint where, bool pathPrefixOnly,
 		}
 	}
 
-	text.Truncate(0);
+	BString text;
 	textBuffer->GetStringFromRegion(text, _start, _end);
 	text.Trim();
 	if (text.IsEmpty())

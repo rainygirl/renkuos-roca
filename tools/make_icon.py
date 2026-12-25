@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Writes the R Oca icon into src/app.rdef, and a preview PNG.
+"""Writes the R oca icon into src/app.rdef, and a preview PNG.
 
 Several BeOS-style computers on the isometric axis the other R apps use,
 cabled together: a small network of machines, one per project. Every

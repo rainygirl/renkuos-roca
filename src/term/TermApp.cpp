@@ -5,7 +5,7 @@
  *
  * Distributed under the terms of the MIT License.
  *
- * R Oca: TermApp::_InitDefaultPalette() from Haiku's Terminal, unchanged
+ * R oca: TermApp::_InitDefaultPalette() from Haiku's Terminal, unchanged
  * but for its name.
  */
 

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Cross-compiles R Oca and leaves dist/<arch>/ROca, resources attached.
+# Cross-compiles R oca and leaves dist/<arch>/ROca, resources attached.
 # Uses the RenkuOS build trees in local containers, as R Memo's
 # tools/cross-build.sh does:
 #

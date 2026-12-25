@@ -10,6 +10,7 @@
 
 #include <Alert.h>
 #include <CardLayout.h>
+#include <Clipboard.h>
 #include <CharacterSet.h>
 #include <CharacterSetRoster.h>
 #include <ControlLook.h>
@@ -277,7 +278,8 @@ ProjectView::AddSession(bool claude)
 			"https://github.com/rainygirl/renkuos-claude-cli"));
 		script << "export ROCA_PROJECT=" << fID << "\n"
 			<< "if command -v claude >/dev/null 2>&1; then\n"
-			<< "\tclaude --settings " << ShellQuote(fClaudeSettings) << "\n"
+			// Claude Code marks its links for the terminal only if told to.
+			<< "\tFORCE_HYPERLINK=1 claude --settings " << ShellQuote(fClaudeSettings) << "\n"
 			<< "else\n"
 			<< "\techo " << ShellQuote(missing) << "\n"
 			<< "fi\n"
@@ -387,7 +389,7 @@ ProjectView::_RemoveSession(int32 index, bool ask)
 		return;
 	Session session = fSessions[index];
 	if (ask && session.view->IsShellBusy()) {
-		BAlert* alert = new BAlert("R Oca",
+		BAlert* alert = new BAlert("R oca",
 			T("A program is still running in this tab. Close it anyway?"),
 			T("Cancel"), T("Close tab"), NULL, B_WIDTH_AS_USUAL,
 			B_WARNING_ALERT);
@@ -544,6 +546,22 @@ ProjectView::MessageReceived(BMessage* message)
 					% fSessions.size());
 			}
 			break;
+		case B_COPY:
+		case B_PASTE:
+		case B_SELECT_ALL:
+		{
+			int32 index = fTabBar->Selection();
+			if (index < 0 || index >= (int32)fSessions.size())
+				break;
+			TermView* view = fSessions[index].view;
+			if (message->what == B_COPY)
+				view->Copy(be_clipboard);
+			else if (message->what == B_PASTE)
+				view->Paste(be_clipboard);
+			else
+				view->SelectAll();
+			break;
+		}
 		case kMsgCloseSession:
 		{
 			int32 id;

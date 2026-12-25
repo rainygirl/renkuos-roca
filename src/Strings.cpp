@@ -36,7 +36,7 @@ const Translation kTranslations[] = {
 	{ "Close tab", "Chiudi scheda", "탭 닫기", "タブを閉じる" },
 	{ "Next tab", "Scheda successiva", "다음 탭", "次のタブ" },
 	{ "Previous tab", "Scheda precedente", "이전 탭", "前のタブ" },
-	{ "About R Oca", "Informazioni su R Oca", "R Oca 정보", "R Oca について" },
+	{ "About R oca", "Informazioni su R oca", "R oca 정보", "R oca について" },
 	{ "Quit", "Esci", "종료", "終了" },
 	{ "Edit", "Modifica", "편집", "編集" },
 	{ "Copy", "Copia", "복사", "コピー" },
@@ -112,22 +112,22 @@ const Translation kTranslations[] = {
 		"이 탭에서 아직 프로그램이 실행 중입니다. 그래도 닫으시겠습니까?",
 		"このタブではまだプログラムが動いています。それでも閉じますか?" },
 	{ "Cancel", "Annulla", "취소", "キャンセル" },
-	{ "Quit R Oca? Every tab, Claude Code included, is closed.",
-		"Uscire da R Oca? Tutte le schede, Claude Code compreso, vengono "
+	{ "Quit R oca? Every tab, Claude Code included, is closed.",
+		"Uscire da R oca? Tutte le schede, Claude Code compreso, vengono "
 		"chiuse.",
-		"R Oca를 종료하시겠습니까? Claude Code를 포함해 모든 탭이 닫힙니다.",
-		"R Oca を終了しますか? Claude Code を含むすべてのタブが閉じられます。" },
-	{ "R Oca: Claude is waiting", "R Oca: Claude in attesa",
-		"R Oca: Claude 답변 대기", "R Oca: Claude 回答待ち" },
-	{ "R Oca: Claude finished", "R Oca: Claude ha finito",
-		"R Oca: Claude 완료", "R Oca: Claude 完了" },
+		"R oca를 종료하시겠습니까? Claude Code를 포함해 모든 탭이 닫힙니다.",
+		"R oca を終了しますか? Claude Code を含むすべてのタブが閉じられます。" },
+	{ "R oca: Claude is waiting", "R oca: Claude in attesa",
+		"R oca: Claude 답변 대기", "R oca: Claude 回答待ち" },
+	{ "R oca: Claude finished", "R oca: Claude ha finito",
+		"R oca: Claude 완료", "R oca: Claude 完了" },
 	{ "OK", "OK", "확인", "OK" },
 	{ "One window for your projects: each opens in its own folder, its first "
-		"tab runs Claude Code and + opens a shell beside it. R Oca tells you "
+		"tab runs Claude Code and + opens a shell beside it. R oca tells you "
 		"when Claude is waiting for an answer and when it has finished.\n\n"
 		"The terminal is Haiku's Terminal (MIT license).",
 		"Una finestra per i tuoi progetti: ognuno si apre nella sua cartella, "
-		"la prima scheda avvia Claude Code e + apre una shell accanto. R Oca "
+		"la prima scheda avvia Claude Code e + apre una shell accanto. R oca "
 		"ti avvisa quando Claude aspetta una risposta e quando ha finito."
 		"\n\nIl terminale è il Terminal di Haiku (licenza MIT).",
 		"프로젝트를 한 창에서 다룹니다. 프로젝트마다 그 폴더에서 열리고, 첫 "

@@ -1,11 +1,11 @@
 <img src="icon.png" width="64" align="left" alt="">
 
-# RenkuOS용 R Oca
+# RenkuOS용 R oca
 
 [English](README.md)
 
 프로젝트를 한 창에서 다룹니다. 프로젝트마다 그 폴더에서 열리고, 첫 탭에서
-**Claude Code**가 켜지며, **+**를 누르면 같은 폴더에서 셸이 열립니다. R Oca는
+**Claude Code**가 켜지며, **+**를 누르면 같은 폴더에서 셸이 열립니다. R oca는
 Claude의 훅으로 상태를 받아서, Claude가 **답변을 기다릴 때**와 **일을 마쳤을 때**
 알려 줍니다. 프로젝트 목록, 탭, 터미널 아래 안내줄에 표시하고, 다른 곳을 보고
 있으면 알림도 띄웁니다.
@@ -16,7 +16,7 @@ Claude의 훅으로 상태를 받아서, Claude가 **답변을 기다릴 때**�
 
 x86_64, 32비트 x86(x86_gcc2), arm64의 RenkuOS(또는 Haiku).
 
-Claude Code는 R Oca에 들어 있지 않습니다.
+Claude Code는 R oca에 들어 있지 않습니다.
 [renkuos-claude-cli](https://github.com/rainygirl/renkuos-claude-cli)로 설치하면
 `claude`가 PATH에 생깁니다. 없으면 첫 탭이 그렇다고 알려 주고 셸로 남습니다.
 
@@ -29,7 +29,7 @@ RenkuOS 패키지 저장소(pkgman.rainygirl.com)에서:
 | x86_64, arm64 | `pkgman install roca` |
 | x86_gcc2 | `pkgman install roca_x86` |
 
-Deskbar → Applications에서 **R Oca**를 실행합니다. 그다음 Claude Code를
+Deskbar → Applications에서 **R oca**를 실행합니다. 그다음 Claude Code를
 설치합니다:
 
 ```sh
@@ -50,8 +50,8 @@ RenkuOS에서 `haiku_devel`이 설치되어 있으면 `make`로도 빌드됩니�
 
 ## 쓰는 법
 
-- **프로젝트 > 프로젝트 추가…**(Alt-O)로 폴더를 고릅니다. R Oca 아이콘에 폴더를
-  끌어다 놓거나 명령줄로 줘도 됩니다: `"R Oca" ~/src/app`.
+- **프로젝트 > 프로젝트 추가…**(Alt-O)로 폴더를 고릅니다. R oca 아이콘에 폴더를
+  끌어다 놓거나 명령줄로 줘도 됩니다: `"R oca" ~/src/app`.
 - **프로젝트의 탭은 처음 선택할 때 열립니다.** 시작할 때 프로젝트마다 Claude
   Code를 한꺼번에 띄우면 작은 머신에는 부담이 크기 때문입니다.
 - **첫 탭 Claude**는 프로젝트 폴더에서 `claude`를 실행합니다. Claude가 끝나면 그
@@ -59,8 +59,9 @@ RenkuOS에서 `haiku_devel`이 설치되어 있으면 `make`로도 빌드됩니�
   **프로젝트 > 새 Claude 탭**(Shift-Alt-T)으로 하나 더 켤 수 있습니다.
 - **+** 또는 **Alt-T**는 프로젝트 폴더에서 셸을 엽니다. 탭의 **×**, 가운데 버튼
   클릭, **Alt-W**로 닫습니다. 그 탭에서 프로그램이 아직 돌고 있으면 먼저 묻습니다.
-- **Alt-→ / Alt-←**로 탭을 옮겨 다닙니다. 복사, 붙여넣기, 모두 선택은 편집
-  메뉴에 있습니다.
+- **Alt-→ / Alt-←**로 탭을 옮겨 다닙니다. **Alt-C**는 선택한 글자를
+  복사하고, **Alt-V**는 붙여넣고, **Alt-A**는 모두 선택합니다.
+- **URL을 클릭하면** 브라우저가 열립니다. 여러 줄에 걸친 URL도 됩니다.
 - 터미널은 Haiku의 Terminal이므로 Terminal 설정(글꼴, 색, 인코딩)을 그대로
   씁니다. Terminal의 환경설정에서 바꾸세요.
 
@@ -76,16 +77,16 @@ RenkuOS에서 `haiku_devel`이 설치되어 있으면 `make`로도 빌드됩니�
 | 초록 | **Claude가 일을 마쳤습니다.** | 차례가 끝남 |
 | 빨강 | **Claude가 오류로 멈췄습니다.** | API 오류로 차례가 끝남 |
 
-답변 대기, 완료, 오류일 때는 시스템 효과음도 냅니다("R Oca: Claude is waiting",
-"R Oca: Claude finished". 소리 환경설정에서 바꾸거나 끌 수 있습니다). 그
-프로젝트를 보고 있지 않으면 알림도 보냅니다. 알림을 누르면 R Oca가 앞으로 나오고
+답변 대기, 완료, 오류일 때는 시스템 효과음도 냅니다("R oca: Claude is waiting",
+"R oca: Claude finished". 소리 환경설정에서 바꾸거나 끌 수 있습니다). 그
+프로젝트를 보고 있지 않으면 알림도 보냅니다. 알림을 누르면 R oca가 앞으로 나오고
 그 프로젝트가 선택됩니다.
 
 원리: Claude 탭은 `claude --settings
 ~/config/settings/ROca/claude-settings.json`으로 실행됩니다. 이 파일에는 Claude
 Code 훅(SessionStart, UserPromptSubmit, AskUserQuestion용 PreToolUse,
 PermissionRequest, PostToolUse, Stop, StopFailure, SessionEnd)이 들어 있고, 각
-훅은 `"R Oca" --hook <상태>`를 실행합니다. 이 명령은 실행 중인 R Oca에 상태를
+훅은 `"R oca" --hook <상태>`를 실행합니다. 이 명령은 실행 중인 R oca에 상태를
 넘기고 바로 끝납니다. 사용자의 `~/.claude/settings.json`은 건드리지 않으며, 셸
 탭에서 직접 실행한 `claude`는 추적하지 않습니다.
 

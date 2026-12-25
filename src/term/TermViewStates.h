@@ -76,9 +76,14 @@ public:
 
 	virtual	void				WindowActivated(bool active);
 
+	virtual	void				Exited();
+
 private:
 			bool				_CheckEnterHyperLinkState(int32 modifiers);
+			void				_SetOverLink(bool overLink);
 
+private:
+			bool				fOverLink;
 };
 
 
@@ -101,6 +106,7 @@ private:
 			int32				fSelectGranularity;
 			bool				fCheckMouseTracking;
 			bool				fMouseTracking;
+			bool				fPlainClick;
 };
 
 
@@ -124,6 +130,9 @@ public:
 
 	virtual	void				VisibleTextBufferChanged();
 
+			// R oca: a web or mail address a plain click opens.
+			bool				GetURLAt(BPoint where, HyperLink& _link);
+
 private:
 	// TermViewHighlighter
 	virtual	rgb_color			ForegroundColor();
@@ -139,6 +148,8 @@ private:
 private:
 			bool				_GetHyperLinkAt(BPoint where,
 									bool pathPrefixOnly, HyperLink& _link,
+									TermPos& _start, TermPos& _end);
+			bool				_FindURL(const TermPos& pos, HyperLink& _link,
 									TermPos& _start, TermPos& _end);
 			bool				_EntryExists(const BString& path,
 									BString& _actualPath) const;

@@ -22,7 +22,7 @@ class TabBar;
 
 
 // One project: its tabs, each a terminal in the project's folder. The first
-// runs Claude Code with R Oca's hooks; "+" adds shells. Under the terminals a
+// runs Claude Code with R oca's hooks; "+" adds shells. Under the terminals a
 // strip says what Claude is doing.
 class ProjectView : public BView, private TermView::Listener {
 public:

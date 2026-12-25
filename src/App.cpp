@@ -36,8 +36,8 @@ extern const char* kBeepWaiting;
 extern const char* kBeepDone;
 
 
-// `R Oca --hook <state>`, run by Claude Code's hooks inside a Claude tab:
-// tell the running R Oca which project's Claude did what, then exit. No
+// `R oca --hook <state>`, run by Claude Code's hooks inside a Claude tab:
+// tell the running R oca which project's Claude did what, then exit. No
 // BApplication, so it is quick and never opens a window.
 static int
 SendHook(const char* state)
@@ -121,7 +121,7 @@ public:
 		if (GetAppInfo(&info) == B_OK)
 			appPath.SetTo(&info.ref);
 		BString claudeSettings = WriteClaudeSettings(appPath.Path() != NULL
-			? appPath.Path() : "/boot/system/apps/R Oca");
+			? appPath.Path() : "/boot/system/apps/R oca");
 
 		Settings settings;
 		settings.Load();
@@ -137,7 +137,7 @@ public:
 
 	virtual void ArgvReceived(int32 argc, char** argv)
 	{
-		// `R Oca --select <id>` from a notification; folders given as
+		// `R oca --select <id>` from a notification; folders given as
 		// arguments become projects.
 		BMessage refs(B_REFS_RECEIVED);
 		const char* cwd = CurrentMessage() != NULL

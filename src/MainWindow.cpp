@@ -34,8 +34,8 @@
 #include "Strings.h"
 
 
-const char* kBeepWaiting = "R Oca: Claude is waiting";
-const char* kBeepDone = "R Oca: Claude finished";
+const char* kBeepWaiting = "R oca: Claude is waiting";
+const char* kBeepDone = "R oca: Claude finished";
 
 
 static BMenuItem*
@@ -47,14 +47,14 @@ Item(const char* label, uint32 what, char shortcut = 0, uint32 modifiers = 0)
 
 MainWindow::MainWindow(const Settings& settings, const BString& claudeSettings)
 	:
-	BWindow(settings.frame, "R Oca", B_DOCUMENT_WINDOW,
+	BWindow(settings.frame, "R oca", B_DOCUMENT_WINDOW,
 		B_AUTO_UPDATE_SIZE_LIMITS | B_QUIT_ON_WINDOW_CLOSE),
 	fSettings(settings),
 	fClaudeSettings(claudeSettings),
 	fPanel(NULL),
 	fIcon(NULL)
 {
-	// The notifications carry R Oca's icon.
+	// The notifications carry R oca's icon.
 	app_info info;
 	BFile file;
 	if (be_app->GetAppInfo(&info) == B_OK
@@ -82,7 +82,7 @@ MainWindow::MainWindow(const Settings& settings, const BString& claudeSettings)
 	project->AddItem(Item(T("Previous tab"), kMsgPreviousTab, B_LEFT_ARROW,
 		B_COMMAND_KEY));
 	project->AddSeparatorItem();
-	project->AddItem(Item(T("About R Oca"), kMsgAbout));
+	project->AddItem(Item(T("About R oca"), kMsgAbout));
 	project->AddItem(Item(T("Quit"), B_QUIT_REQUESTED, 'Q'));
 	menuBar->AddItem(project);
 
@@ -235,7 +235,7 @@ MainWindow::_ShowSelectedProject()
 		fCardLayout->SetVisibleItem(fCardLayout->IndexOfView(view));
 	}
 	view->FocusTerminal();
-	SetTitle(BString("R Oca - ") << item->Name());
+	SetTitle(BString("R oca - ") << item->Name());
 	fSettings.selected = item->ID();
 }
 
@@ -248,7 +248,7 @@ MainWindow::_RemoveSelectedProject()
 	if (item == NULL)
 		return;
 
-	BAlert* alert = new BAlert("R Oca",
+	BAlert* alert = new BAlert("R oca",
 		TF("Remove \"%1\" from the list? The folder is not touched; its tabs "
 			"are closed.", item->Name().String()).c_str(),
 		T("Cancel"), T("Remove"), NULL, B_WIDTH_AS_USUAL, B_WARNING_ALERT);
@@ -274,7 +274,7 @@ MainWindow::_RemoveSelectedProject()
 		fList->Select(index < fList->CountItems() ? index : index - 1);
 	else {
 		fSettings.selected = -1;
-		SetTitle("R Oca");
+		SetTitle("R oca");
 		_ShowSelectedProject();
 	}
 	_SaveSettings();
@@ -351,7 +351,7 @@ MainWindow::_Notify(ProjectItem* item, ClaudeState state)
 
 	BNotification notification(state == CLAUDE_DONE
 		? B_INFORMATION_NOTIFICATION : B_IMPORTANT_NOTIFICATION);
-	notification.SetGroup("R Oca");
+	notification.SetGroup("R oca");
 	notification.SetTitle(item->Name());
 	notification.SetContent(T(content));
 	if (fIcon != NULL)
@@ -446,6 +446,9 @@ MainWindow::MessageReceived(BMessage* message)
 		case kMsgCloseTab:
 		case kMsgNextTab:
 		case kMsgPreviousTab:
+		case B_COPY:
+		case B_PASTE:
+		case B_SELECT_ALL:
 			_ForwardToCurrent(message);
 			break;
 
@@ -467,9 +470,9 @@ MainWindow::MessageReceived(BMessage* message)
 
 		case kMsgAbout:
 		{
-			BAlert* alert = new BAlert("R Oca", T("One window for your "
+			BAlert* alert = new BAlert("R oca", T("One window for your "
 				"projects: each opens in its own folder, its first tab runs "
-				"Claude Code and + opens a shell beside it. R Oca tells you "
+				"Claude Code and + opens a shell beside it. R oca tells you "
 				"when Claude is waiting for an answer and when it has "
 				"finished.\n\nThe terminal is Haiku's Terminal (MIT "
 				"license)."), T("OK"));
@@ -491,7 +494,7 @@ MainWindow::QuitRequested()
 			it != fViews.end(); it++)
 		open = open || it->second->CountTabs() > 0;
 	if (open) {
-		BAlert* alert = new BAlert("R Oca", T("Quit R Oca? Every tab, Claude "
+		BAlert* alert = new BAlert("R oca", T("Quit R oca? Every tab, Claude "
 				"Code included, is closed."), T("Cancel"), T("Quit"), NULL,
 			B_WIDTH_AS_USUAL, B_WARNING_ALERT);
 		alert->SetShortcut(0, B_ESCAPE);

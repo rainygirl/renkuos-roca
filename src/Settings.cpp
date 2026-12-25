@@ -114,7 +114,7 @@ static BString
 HookEntry(const char* matcher, const BString& appPath, const char* state)
 {
 	// The command goes through sh: quote the path, it has a space in it
-	// ("/boot/system/apps/R Oca").
+	// ("/boot/system/apps/R oca").
 	BString command("'");
 	BString quoted(appPath);
 	quoted.ReplaceAll("'", "'\\''");

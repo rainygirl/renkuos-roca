@@ -24,7 +24,7 @@ enum ClaudeState {
 
 
 enum {
-	// From `R Oca --hook <state>`: "project" (int32), "state" (string),
+	// From `R oca --hook <state>`: "project" (int32), "state" (string),
 	// "notification_type" (string, Notification hook only).
 	kMsgClaudeHook			= 'rchk',
 

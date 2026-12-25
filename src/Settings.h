@@ -32,12 +32,12 @@ struct Settings {
 };
 
 
-// The directory R Oca keeps its files in, created on first use.
+// The directory R oca keeps its files in, created on first use.
 BString SettingsDirectory();
 
 // Writes ~/config/settings/ROca/claude-settings.json, the file the Claude tab
 // passes to `claude --settings`: hooks that run this binary with --hook, so
-// R Oca learns when Claude works, waits for an answer and finishes. Returns
+// R oca learns when Claude works, waits for an answer and finishes. Returns
 // its path.
 BString WriteClaudeSettings(const char* appPath);
 

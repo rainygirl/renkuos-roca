@@ -5,8 +5,8 @@
  *
  * Distributed under the terms of the MIT License.
  *
- * R Oca: Terminal's TermApp cut down to the one thing TermView and
- * TerminalBuffer need from it, the default 256-colour palette. R Oca's own
+ * R oca: Terminal's TermApp cut down to the one thing TermView and
+ * TerminalBuffer need from it, the default 256-colour palette. R oca's own
  * application class (src/App.cpp) does the rest of TermApp's work.
  */
 #ifndef TERM_APP_H

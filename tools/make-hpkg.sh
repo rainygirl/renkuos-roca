@@ -4,7 +4,7 @@
 #   tools/make-hpkg.sh arm64|x86_64|x86_gcc2 [version-revision]
 #
 #   arm64, x86_64   roca-<version>-<arch>.hpkg
-#   x86_gcc2        roca_x86-<version>-x86_gcc2.hpkg: R Oca built for the
+#   x86_gcc2        roca_x86-<version>-x86_gcc2.hpkg: R oca built for the
 #                   hybrid's secondary architecture
 #
 # Build dist/<arch>/ first, with tools/cross-build.sh <arch>. The version
@@ -68,8 +68,8 @@ stage=$here/dist/.stage-$arch
 rm -rf "$stage"
 mkdir -p "$stage/apps" "$stage/data/deskbar/menu/Applications" \
 	"$stage/documentation/packages/$name"
-install -m 0755 "$dist/ROca" "$stage/apps/R Oca"
-ln -s "../../../../apps/R Oca" "$stage/data/deskbar/menu/Applications/R Oca"
+install -m 0755 "$dist/ROca" "$stage/apps/R oca"
+ln -s "../../../../apps/R oca" "$stage/data/deskbar/menu/Applications/R oca"
 install -m 0644 "$here"/README*.md "$here/LICENSE" \
 	"$stage/documentation/packages/$name/"
 
@@ -78,7 +78,7 @@ name		$name
 version		$version
 architecture	$arch
 summary		"Your projects in one window, Claude Code in the first tab"
-description	"R Oca keeps your projects in one window. Each opens in its own folder: the first tab runs Claude Code, and + opens a shell in the same folder. R Oca watches Claude through its hooks and tells you, in the project list, under the terminal and with a notification, when Claude is waiting for your answer and when it has finished. The terminal is Haiku's own Terminal code. Claude Code itself is not included; see renkuos-claude-cli."
+description	"R oca keeps your projects in one window. Each opens in its own folder: the first tab runs Claude Code, and + opens a shell in the same folder. R oca watches Claude through its hooks and tells you, in the project list, under the terminal and with a notification, when Claude is waiting for your answer and when it has finished. The terminal is Haiku's own Terminal code. Claude Code itself is not included; see renkuos-claude-cli."
 packager	"${PACKAGER:-RENKU <renku@localhost>}"
 vendor		"${VENDOR:-RENKU}"
 copyrights {
@@ -103,7 +103,7 @@ INFO
 out=$here/dist/$name-$version-$arch.hpkg
 rm -f "$out"
 if [ $native = 1 ]; then
-	(cd "$stage" && package create -q "$out")
+	(cd "$stage" && mimeset -f "apps/R oca" && package create -q "$out")
 	package list "$out"
 else
 	remote=/tmp/roca-hpkg.$$
@@ -116,9 +116,9 @@ else
 	# inode would carry another file's type, signature or icon into the
 	# package. So the tool runs with a private copy of its libraries whose
 	# emulation uses an empty directory of this run: the package carries no
-	# file attributes (the programs' signatures and icons are their
-	# resources), and the shared database is neither read nor changed. The
-	# path in the library is replaced by one of the same length.
+	# attributes but the program's, and the shared database is neither read
+	# nor changed. The path in the library is replaced by one of the same
+	# length.
 	docker exec -i "$ARM64_CONTAINER" sh -s "$ARM64_GENERATED/objects/linux/lib" "$remote" <<'EOS'
 set -e
 mkdir -p "$2/lib" && cp "$1"/*.so "$2/lib/"
@@ -135,11 +135,19 @@ EOS
 		set -e
 		export LD_LIBRARY_PATH='$remote/lib'
 		P=$ARM64_GENERATED/objects/linux/arm64/release/tools/package/package
-		cd '$remote/root' && \$P create -q $compression ../pkg.hpkg && \$P list ../pkg.hpkg
-		if \$P list -a ../pkg.hpkg | grep -q '^ *<'; then
-			echo 'the package has file attributes:' >&2
-			\$P list -a ../pkg.hpkg | grep -B1 '^ *<' >&2; exit 1
-		fi"
+		T=$ARM64_GENERATED/objects/linux/arm64/release/tools
+		cd '$remote/root'
+		# What mimeset does on RenkuOS: the program's resources as
+		# attributes, and BEOS:TYPE. Without them Tracker and Deskbar show
+		# the generic program icon (revision 1.0.0-1).
+		\$T/resattr/resattr -O -o 'apps/R oca' 'apps/R oca'
+		\$T/settype -t application/x-vnd.Be-elfexecutable 'apps/R oca'
+		\$P create -q $compression ../pkg.hpkg && \$P list ../pkg.hpkg
+		\$P list -a ../pkg.hpkg > ../attrs
+		for a in BEOS:TYPE BEOS:ICON BEOS:APP_SIG; do
+			[ \$(grep -c \"\$a\" ../attrs) -eq 1 ] || {
+				echo \"\$a: not on exactly one file\" >&2; exit 1; }
+		done"
 	docker cp "$ARM64_CONTAINER:$remote/pkg.hpkg" "$out"
 	docker exec "$ARM64_CONTAINER" rm -rf "$remote"
 fi

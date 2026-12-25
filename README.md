@@ -42,7 +42,7 @@ On a workstation with Docker and the RenkuOS build containers:
 
 ```sh
 tools/cross-build.sh x86_64      # or arm64, x86_gcc2
-tools/make-hpkg.sh x86_64        # dist/roca-1.0.0-1-x86_64.hpkg
+tools/make-hpkg.sh x86_64        # dist/roca-1.2.0-1-x86_64.hpkg
 ```
 
 On RenkuOS itself, with `haiku_devel` installed, `make` builds it too (on a
@@ -64,11 +64,49 @@ gcc2 hybrid, `setarch x86 make`).
 - **Alt-→ / Alt-←** switch tabs. **Alt-C** copies the selected text, **Alt-V**
   pastes, **Alt-A** selects all.
 - **A click on a URL** opens it in the browser, also when it runs over several
-  lines.
+  lines. **Project > Sign in with R Chromium** sends sign-in pages to R
+  Chromium (see below); **Project > Open all links in R Chromium** sends
+  every link there.
 - The terminal is Haiku's Terminal, so it uses Terminal's own settings: font,
   colours, encoding (set them in Terminal's preferences).
 
 ![A shell tab, opened in the project's folder](screenshots/shell-tab.png)
+
+## Signing in to Claude in R Chromium
+
+WebPositive, Haiku's browser, does not get through Claude's login page (it
+stops at Cloudflare's check, and cannot finish a Google sign-in). R oca can
+send sign-in pages to [R Chromium](https://github.com/rainygirl/renkuos-rchromium-arm64)
+instead, when it is installed (`pkgman install rchromium`, or
+`rchromium_x86` on x86_gcc2): check **Project > Sign in with R Chromium**.
+
+**It is off by default for now.** Google still refuses to sign in from the
+published R Chromium (154.0.8036.0-35): "Couldn't sign you in. This browser
+or app may not be secure." Until R Chromium has a fix for that, "Continue
+with Google" stops there.
+
+1. In the Claude tab, run `/login` (Claude Code asks by itself the first
+   time) and pick a login method.
+2. Claude Code opens its login page in R Chromium.
+3. After you sign in, R Chromium goes back to Claude Code on this machine
+   (`http://localhost:<port>/callback`) and Claude Code is logged in. If that
+   does not happen, Claude Code also shows the login URL in the tab: click
+   it, sign in, and paste the code the page gives you into the tab.
+
+How: the Claude tab runs `claude` with `BROWSER` set to R oca itself.
+Claude Code runs `$BROWSER <url>` to open a page (on Haiku it would
+otherwise try `xdg-open`, which is not there, and only print the URL).
+`"R oca" <url>` does not open a window: it opens the address and exits.
+Sign-in pages are Claude's and Anthropic's OAuth and login pages
+(`claude.com/cai/oauth/…`, `platform.claude.com/oauth/…`, `claude.ai/login`)
+and Google's account pages (`accounts.google.com`). With the setting on they
+go to R Chromium (found by its signature,
+`application/x-vnd.rainygirl-RChromium`); every other address, every address
+with the setting off and every address when R Chromium is not installed goes
+to the default browser, unless **Open all links in R Chromium** is checked.
+So with both settings off, Claude Code's login page now opens in the default
+browser by itself instead of only being printed. A `BROWSER` of your own is
+not used in the Claude tab.
 
 ## What it tells you
 
@@ -115,6 +153,18 @@ stand-in for the Messages API on the host (so no account was used):
 - **arm64**, RenkuOS CI image hrev60072+2419 in QEMU, with nodejs_bin
   24.21.0-4: ready, waiting, approving, finished, Alt-T (a shell in the
   project's folder).
+
+2026-12-25, R oca 1.2.0, **arm64**, RenkuOS CI image hrev60072+2419 in
+QEMU, with R Chromium 154.0.8036.0-35 and claude_code 2.1.112-2 from the
+package repository, no account: the login started in the Claude tab opened
+Claude's login page in R Chromium (through `BROWSER`, and by a click on the
+printed URL) with **Sign in with R Chromium** on, and in WebPositive with it
+off; "Continue with Google" reached Google's email page, where an address
+that does not exist got "This browser or app may not be secure" (the reason
+the setting is off); R Chromium reached Claude Code's callback on localhost
+and Claude Code took the code (a made-up one, so the exchange ended with an
+error 400, as it should). The host test of which links go where:
+`c++ -Isrc tests/link_rules_test.cpp src/LinkRules.cpp && ./a.out`.
 
 ## License
 

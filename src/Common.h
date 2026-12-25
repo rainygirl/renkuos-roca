@@ -43,6 +43,8 @@ enum {
 	kMsgSelectTab			= 'rcst',		// "index"
 	kMsgCloseSession		= 'rccs',		// "session" (int32)
 	kMsgCheckChildren		= 'ckch',		// Terminal's MSG_CHECK_CHILDREN
+	kMsgSignInWithRChromium	= 'rcrs',
+	kMsgAllLinksInRChromium	= 'rcrl',
 	kMsgAbout				= 'rcab'
 };
 

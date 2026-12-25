@@ -68,6 +68,7 @@ private:
 			int32				_IndexOf(TermView* view) const;
 			int32				_IndexOfID(int32 id) const;
 			void				_RemoveSession(int32 index, bool ask);
+	static	BString				_AppPath();
 			void				_UpdateEmpty();
 			void				_SetColors(TermView* view, BView* container);
 

@@ -29,6 +29,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "LinkRouter.h"
 #include "ProjectList.h"
 #include "ProjectView.h"
 #include "Strings.h"
@@ -52,7 +53,9 @@ MainWindow::MainWindow(const Settings& settings, const BString& claudeSettings)
 	fSettings(settings),
 	fClaudeSettings(claudeSettings),
 	fPanel(NULL),
-	fIcon(NULL)
+	fIcon(NULL),
+	fSignInItem(NULL),
+	fAllLinksItem(NULL)
 {
 	// The notifications carry R oca's icon.
 	app_info info;
@@ -81,6 +84,19 @@ MainWindow::MainWindow(const Settings& settings, const BString& claudeSettings)
 		B_COMMAND_KEY));
 	project->AddItem(Item(T("Previous tab"), kMsgPreviousTab, B_LEFT_ARROW,
 		B_COMMAND_KEY));
+	project->AddSeparatorItem();
+	// WebPositive cannot sign in to Google. Off by default while Google
+	// still refuses R Chromium too ("This browser or app may not be
+	// secure", R Chromium 154.0.8036.0-35, 2026-12-25).
+	fSignInItem = Item(T("Sign in with R Chromium"), kMsgSignInWithRChromium);
+	fSignInItem->SetMarked(fSettings.signInWithRChromium);
+	gSignInWithRChromium = fSettings.signInWithRChromium;
+	project->AddItem(fSignInItem);
+	fAllLinksItem = Item(T("Open all links in R Chromium"),
+		kMsgAllLinksInRChromium);
+	fAllLinksItem->SetMarked(fSettings.allLinksInRChromium);
+	gAllLinksInRChromium = fSettings.allLinksInRChromium;
+	project->AddItem(fAllLinksItem);
 	project->AddSeparatorItem();
 	project->AddItem(Item(T("About R oca"), kMsgAbout));
 	project->AddItem(Item(T("Quit"), B_QUIT_REQUESTED, 'Q'));
@@ -466,6 +482,20 @@ MainWindow::MessageReceived(BMessage* message)
 			for (std::map<int32, ProjectView*>::iterator it = fViews.begin();
 					it != fViews.end(); it++)
 				it->second->KeymapChanged();
+			break;
+
+		case kMsgSignInWithRChromium:
+			fSettings.signInWithRChromium = !fSettings.signInWithRChromium;
+			gSignInWithRChromium = fSettings.signInWithRChromium;
+			fSignInItem->SetMarked(fSettings.signInWithRChromium);
+			_SaveSettings();
+			break;
+
+		case kMsgAllLinksInRChromium:
+			fSettings.allLinksInRChromium = !fSettings.allLinksInRChromium;
+			gAllLinksInRChromium = fSettings.allLinksInRChromium;
+			fAllLinksItem->SetMarked(fSettings.allLinksInRChromium);
+			_SaveSettings();
 			break;
 
 		case kMsgAbout:

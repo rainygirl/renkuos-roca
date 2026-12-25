@@ -17,14 +17,16 @@ struct ProjectEntry {
 };
 
 
-// ~/config/settings/ROca/settings: the projects, in list order, and the
-// window frame.
+// ~/config/settings/ROca/settings: the projects, in list order, the window
+// frame, and which links open in R Chromium (sign-in pages, every link).
 struct Settings {
 	std::vector<ProjectEntry>	projects;
 	int32						nextID;
 	BRect						frame;
 	float						listWidth;
 	int32						selected;		// project id, or -1
+	bool						signInWithRChromium;
+	bool						allLinksInRChromium;
 
 								Settings();
 			void				Load();

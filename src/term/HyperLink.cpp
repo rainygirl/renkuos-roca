@@ -9,6 +9,7 @@
 #include <errno.h>
 #include <stdlib.h>
 
+#include "LinkRouter.h"
 #include "TermConst.h"
 
 
@@ -60,6 +61,13 @@ HyperLink::Open()
 {
 	if (!IsValid())
 		return B_BAD_VALUE;
+
+	// R oca: web addresses go through R oca's link routing: sign-in pages,
+	// or every link, to R Chromium if the user chose so.
+	if ((fType == TYPE_URL || fType == TYPE_OSC_URL) && IsWebURL(fAddress)) {
+		return OpenWebURL(fAddress, gSignInWithRChromium,
+			gAllLinksInRChromium);
+	}
 
 	// open with the "open" program
 	BString address(fAddress);

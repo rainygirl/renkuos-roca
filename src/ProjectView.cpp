@@ -9,12 +9,15 @@
 #include "ProjectView.h"
 
 #include <Alert.h>
+#include <Application.h>
 #include <CardLayout.h>
 #include <Clipboard.h>
 #include <CharacterSet.h>
 #include <CharacterSetRoster.h>
 #include <ControlLook.h>
 #include <LayoutBuilder.h>
+#include <Path.h>
+#include <Roster.h>
 #include <ScrollBar.h>
 #include <StringView.h>
 #include <TextView.h>
@@ -265,6 +268,18 @@ ShellQuote(const BString& text)
 }
 
 
+// This program's path, for BROWSER.
+/*static*/ BString
+ProjectView::_AppPath()
+{
+	app_info info;
+	BPath path;
+	if (be_app->GetAppInfo(&info) == B_OK && path.SetTo(&info.ref) == B_OK)
+		return path.Path();
+	return "/boot/system/apps/R oca";
+}
+
+
 void
 ProjectView::AddSession(bool claude)
 {
@@ -279,7 +294,12 @@ ProjectView::AddSession(bool claude)
 		script << "export ROCA_PROJECT=" << fID << "\n"
 			<< "if command -v claude >/dev/null 2>&1; then\n"
 			// Claude Code marks its links for the terminal only if told to.
-			<< "\tFORCE_HYPERLINK=1 claude --settings " << ShellQuote(fClaudeSettings) << "\n"
+			// It opens its login page with $BROWSER (xdg-open otherwise,
+			// which Haiku does not have): R oca, which sends it to R
+			// Chromium or the default browser as the settings say.
+			<< "\tBROWSER=" << ShellQuote(_AppPath())
+			<< " FORCE_HYPERLINK=1 claude --settings "
+			<< ShellQuote(fClaudeSettings) << "\n"
 			<< "else\n"
 			<< "\techo " << ShellQuote(missing) << "\n"
 			<< "fi\n"

@@ -18,6 +18,7 @@ class BBitmap;
 class BCardLayout;
 class BFilePanel;
 class BListView;
+class BMenuItem;
 class BSplitView;
 class ProjectItem;
 class ProjectView;
@@ -57,6 +58,8 @@ private:
 			std::map<int32, ProjectView*> fViews;
 			BFilePanel*			fPanel;
 			BBitmap*			fIcon;
+			BMenuItem*			fSignInItem;
+			BMenuItem*			fAllLinksItem;
 };
 
 

@@ -394,6 +394,10 @@ Shell::_Spawn(int row, int col, const ShellParameters& parameters)
 		return errno;
 	}
 
+	// R oca: programs R oca starts itself (the browser, for a link) must not
+	// hold the tabs' terminals open, or closing a tab would not end its shell.
+	fcntl(master, F_SETFD, FD_CLOEXEC);
+
 	if (grantpt(master) != 0 || unlockpt(master) != 0
 		|| (ttyName = ptsname(master)) == NULL) {
 		close(master);

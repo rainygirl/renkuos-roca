@@ -15,6 +15,7 @@
 #include <Roster.h>
 
 #include <errno.h>
+#include <fcntl.h>
 #include <pthread.h>
 #include <signal.h>
 #include <stdio.h>
@@ -26,6 +27,7 @@
 
 #include "Common.h"
 #include "Globals.h"
+#include "LinkRouter.h"
 #include "MainWindow.h"
 #include "Settings.h"
 #include "TermApp.h"
@@ -74,6 +76,32 @@ SendHook(const char* state)
 
 	BMessenger(ROCA_SIGNATURE).SendMessage(&message);
 	return 0;
+}
+
+
+// `R oca <URL>`: the Claude tab sets BROWSER to this program, so the URLs
+// Claude Code opens (the login page first of all) come here, and go to R
+// Chromium or the default browser as the settings say. Claude Code waits for the
+// browser command to end and for its output to close, so the browser gets
+// none of this process's files, and this process exits at once.
+static int
+OpenURLAndExit(const char* url)
+{
+	int null = open("/dev/null", O_RDWR);
+	if (null >= 0) {
+		dup2(null, STDIN_FILENO);
+		dup2(null, STDOUT_FILENO);
+		dup2(null, STDERR_FILENO);
+		if (null > STDERR_FILENO)
+			close(null);
+	}
+	for (int fd = STDERR_FILENO + 1; fd < 256; fd++)
+		close(fd);
+
+	Settings settings;
+	settings.Load();
+	return OpenWebURL(url, settings.signInWithRChromium,
+		settings.allLinksInRChromium) == B_OK ? 0 : 1;
 }
 
 
@@ -245,6 +273,8 @@ main(int argc, char** argv)
 {
 	if (argc >= 3 && strcmp(argv[1], "--hook") == 0)
 		return SendHook(argv[2]);
+	if (argc == 2 && IsWebURL(argv[1]))
+		return OpenURLAndExit(argv[1]);
 
 	ROcaApp app;
 	app.Run();

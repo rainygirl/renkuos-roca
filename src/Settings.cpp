@@ -34,7 +34,9 @@ Settings::Settings()
 	nextID(1),
 	frame(80, 60, 80 + 980, 60 + 620),
 	listWidth(200),
-	selected(-1)
+	selected(-1),
+	signInWithRChromium(false),
+	allLinksInRChromium(false)
 {
 }
 
@@ -70,6 +72,12 @@ Settings::Load()
 	int32 id;
 	if (archive.FindInt32("selected", &id) == B_OK)
 		selected = id;
+	bool signIn;
+	if (archive.FindBool("sign in with R Chromium", &signIn) == B_OK)
+		signInWithRChromium = signIn;
+	bool allLinks;
+	if (archive.FindBool("all links in R Chromium", &allLinks) == B_OK)
+		allLinksInRChromium = allLinks;
 }
 
 
@@ -86,6 +94,8 @@ Settings::Save() const
 	archive.AddRect("frame", frame);
 	archive.AddFloat("list width", listWidth);
 	archive.AddInt32("selected", selected);
+	archive.AddBool("sign in with R Chromium", signInWithRChromium);
+	archive.AddBool("all links in R Chromium", allLinksInRChromium);
 
 	BString path = SettingsDirectory();
 	path << "/" << kSettingsName;

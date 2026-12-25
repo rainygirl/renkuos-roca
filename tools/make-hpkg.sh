@@ -142,12 +142,15 @@ EOS
 		# the generic program icon (revision 1.0.0-1).
 		\$T/resattr/resattr -O -o 'apps/R oca' 'apps/R oca'
 		\$T/settype -t application/x-vnd.Be-elfexecutable 'apps/R oca'
+		# The terminal's colour table is only ever read as a resource.
+		find '$remote'/a* -name '*XColorsTable*' -delete
 		\$P create -q $compression ../pkg.hpkg && \$P list ../pkg.hpkg
 		\$P list -a ../pkg.hpkg > ../attrs
 		for a in BEOS:TYPE BEOS:ICON BEOS:APP_SIG; do
 			[ \$(grep -c \"\$a\" ../attrs) -eq 1 ] || {
 				echo \"\$a: not on exactly one file\" >&2; exit 1; }
-		done"
+		done
+		! grep XColorsTable ../attrs >&2"
 	docker cp "$ARM64_CONTAINER:$remote/pkg.hpkg" "$out"
 	docker exec "$ARM64_CONTAINER" rm -rf "$remote"
 fi

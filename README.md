@@ -64,9 +64,9 @@ gcc2 hybrid, `setarch x86 make`).
 - **Alt-→ / Alt-←** switch tabs. **Alt-C** copies the selected text, **Alt-V**
   pastes, **Alt-A** selects all.
 - **A click on a URL** opens it in the browser, also when it runs over several
-  lines. **Project > Sign in with R Chromium** sends sign-in pages to R
-  Chromium (see below); **Project > Open all links in R Chromium** sends
-  every link there.
+  lines. Sign-in pages open in R Chromium (see below; **Project > Sign in
+  with R Chromium**); **Project > Open all links in R Chromium** sends every
+  link there.
 - The terminal is Haiku's Terminal, so it uses Terminal's own settings: font,
   colours, encoding (set them in Terminal's preferences).
 
@@ -75,19 +75,20 @@ gcc2 hybrid, `setarch x86 make`).
 ## Signing in to Claude in R Chromium
 
 WebPositive, Haiku's browser, does not get through Claude's login page (it
-stops at Cloudflare's check, and cannot finish a Google sign-in). R oca can
-send sign-in pages to [R Chromium](https://github.com/rainygirl/renkuos-rchromium-arm64)
+stops at Cloudflare's check, and cannot finish a Google sign-in). So R oca
+sends sign-in pages to [R Chromium](https://github.com/rainygirl/renkuos-rchromium-arm64)
 instead, when it is installed (`pkgman install rchromium`, or
-`rchromium_x86` on x86_gcc2): check **Project > Sign in with R Chromium**.
+`rchromium_x86` on x86_gcc2). **Project > Sign in with R Chromium** is on by
+default; uncheck it to use the default browser.
 
-**It is off by default for now.** Google still refuses to sign in from the
-published R Chromium (154.0.8036.0-35): "Couldn't sign you in. This browser
-or app may not be secure." Until R Chromium has a fix for that, "Continue
-with Google" stops there.
+"Continue with Google" needs R Chromium 154.0.8036.0-38 (arm64),
+154.0.8036.0-29 (x86_64) or 114.0.5735.199-35 (x86_gcc2), or later: Google
+refused earlier ones ("This browser or app may not be secure").
 
 1. In the Claude tab, run `/login` (Claude Code asks by itself the first
    time) and pick a login method.
-2. Claude Code opens its login page in R Chromium.
+2. Claude Code opens its login page in R Chromium. Choose **Continue with
+   Google**, or sign in with your email.
 3. After you sign in, R Chromium goes back to Claude Code on this machine
    (`http://localhost:<port>/callback`) and Claude Code is logged in. If that
    does not happen, Claude Code also shows the login URL in the tab: click
@@ -104,7 +105,7 @@ go to R Chromium (found by its signature,
 `application/x-vnd.rainygirl-RChromium`); every other address, every address
 with the setting off and every address when R Chromium is not installed goes
 to the default browser, unless **Open all links in R Chromium** is checked.
-So with both settings off, Claude Code's login page now opens in the default
+With both settings off, Claude Code's login page still opens in the default
 browser by itself instead of only being printed. A `BROWSER` of your own is
 not used in the Claude tab.
 
@@ -154,16 +155,24 @@ stand-in for the Messages API on the host (so no account was used):
   24.21.0-4: ready, waiting, approving, finished, Alt-T (a shell in the
   project's folder).
 
-2026-12-25, R oca 1.2.0, **arm64**, RenkuOS CI image hrev60072+2419 in
-QEMU, with R Chromium 154.0.8036.0-35 and claude_code 2.1.112-2 from the
-package repository, no account: the login started in the Claude tab opened
-Claude's login page in R Chromium (through `BROWSER`, and by a click on the
-printed URL) with **Sign in with R Chromium** on, and in WebPositive with it
-off; "Continue with Google" reached Google's email page, where an address
-that does not exist got "This browser or app may not be secure" (the reason
-the setting is off); R Chromium reached Claude Code's callback on localhost
-and Claude Code took the code (a made-up one, so the exchange ended with an
-error 400, as it should). The host test of which links go where:
+2026-12-25, R oca 1.2.0 with claude_code 2.1.112-2, in QEMU, no account,
+default settings:
+
+- **arm64** (RenkuOS CI image hrev60072+2419, R Chromium 154.0.8036.0-38)
+  and **x86_64** (RenkuOS hrev60072+221, R Chromium 154.0.8036.0-29): the
+  login started in the Claude tab opened Claude's login page in R Chromium;
+  "Continue with Google" with an address that does not exist got Google's
+  "Couldn't find this account" (so Google lets the browser sign in); R
+  Chromium reached Claude Code's callback on localhost and Claude Code took
+  the code (a made-up one, so the exchange ended with an error 400, as it
+  should). On arm64 also: a click on the printed URL opens R Chromium, and
+  with **Sign in with R Chromium** off the page opens in WebPositive.
+- **x86_gcc2** (VAIO P image 2026.12.15-2, R Chromium 114.0.5735.199-35):
+  `"R oca" <login URL>`, as Claude Code runs it, ended at once and opened
+  the page in R Chromium through its launcher. Claude Code itself and the
+  Google page were not tried there (the VM's disk is too small for both).
+
+The host test of which links go where:
 `c++ -Isrc tests/link_rules_test.cpp src/LinkRules.cpp && ./a.out`.
 
 ## License

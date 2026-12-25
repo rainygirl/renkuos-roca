@@ -62,9 +62,9 @@ RenkuOS에서 `haiku_devel`이 설치되어 있으면 `make`로도 빌드됩니�
 - **Alt-→ / Alt-←**로 탭을 옮겨 다닙니다. **Alt-C**는 선택한 글자를
   복사하고, **Alt-V**는 붙여넣고, **Alt-A**는 모두 선택합니다.
 - **URL을 클릭하면** 브라우저가 열립니다. 여러 줄에 걸친 URL도 됩니다.
-  **프로젝트 > R Chromium으로 로그인**을 켜면 로그인 페이지가 R Chromium에서
-  열리고(아래 참고), **프로젝트 > 모든 링크를 R Chromium으로 열기**를 켜면 모든
-  링크가 R Chromium으로 갑니다.
+  로그인 페이지는 R Chromium에서 열리고(아래 참고, **프로젝트 > R Chromium으로
+  로그인**), **프로젝트 > 모든 링크를 R Chromium으로 열기**를 켜면 모든 링크가
+  R Chromium으로 갑니다.
 - 터미널은 Haiku의 Terminal이므로 Terminal 설정(글꼴, 색, 인코딩)을 그대로
   씁니다. Terminal의 환경설정에서 바꾸세요.
 
@@ -73,20 +73,20 @@ RenkuOS에서 `haiku_devel`이 설치되어 있으면 `make`로도 빌드됩니�
 ## R Chromium에서 Claude 로그인
 
 Haiku의 브라우저 WebPositive로는 Claude 로그인 페이지를 통과하지 못합니다
-(Cloudflare 확인에서 멈추고, Google 로그인도 끝내지 못합니다). R oca는
+(Cloudflare 확인에서 멈추고, Google 로그인도 끝내지 못합니다). 그래서 R oca는
 [R Chromium](https://github.com/rainygirl/renkuos-rchromium-arm64)이 설치되어
 있으면(`pkgman install rchromium`, x86_gcc2에서는 `rchromium_x86`) 로그인
-페이지를 R Chromium으로 보낼 수 있습니다: **프로젝트 > R Chromium으로 로그인**을
-켜세요.
+페이지를 R Chromium으로 보냅니다. **프로젝트 > R Chromium으로 로그인**은 기본으로
+켜져 있고, 끄면 기본 브라우저를 씁니다.
 
-**지금은 기본으로 꺼져 있습니다.** 발행된 R Chromium(154.0.8036.0-35)에서는
-Google이 아직 로그인을 거부합니다: "Couldn't sign you in. This browser or app
-may not be secure." R Chromium에 이 문제의 수정이 들어갈 때까지 "Continue with
-Google"은 거기서 멈춥니다.
+"Continue with Google"에는 R Chromium 154.0.8036.0-38(arm64),
+154.0.8036.0-29(x86_64), 114.0.5735.199-35(x86_gcc2) 이상이 필요합니다. 그
+이전 버전은 Google이 거부했습니다("This browser or app may not be secure").
 
 1. Claude 탭에서 `/login`을 실행하고(처음에는 Claude Code가 먼저 묻습니다)
    로그인 방법을 고릅니다.
-2. Claude Code가 로그인 페이지를 R Chromium에서 엽니다.
+2. Claude Code가 로그인 페이지를 R Chromium에서 엽니다. **Continue with
+   Google**을 누르거나 이메일로 로그인합니다.
 3. 로그인하면 R Chromium이 이 컴퓨터의 Claude Code
    (`http://localhost:<포트>/callback`)로 돌아가고 Claude Code 로그인이
    끝납니다. 그렇게 되지 않으면, Claude Code가 탭에 보여 주는 로그인 URL을
@@ -101,8 +101,8 @@ Claude Code는 페이지를 열 때 `$BROWSER <url>`을 실행합니다(없으�
 켜면 이들은 R Chromium(시그니처 `application/x-vnd.rainygirl-RChromium`으로
 찾음)으로 가고, 그 밖의 주소, 설정이 꺼져 있을 때의 모든 주소, R Chromium이
 없을 때의 모든 주소는 기본 브라우저로 갑니다. **모든 링크를 R Chromium으로
-열기**를 켜면 모든 주소가 R Chromium으로 갑니다. 그래서 두 설정이 모두 꺼져
-있어도 이제 Claude Code의 로그인 페이지는 URL만 보이는 대신 기본 브라우저에서
+열기**를 켜면 모든 주소가 R Chromium으로 갑니다. 두 설정이 모두 꺼져 있어도
+Claude Code의 로그인 페이지는 URL만 보이는 대신 기본 브라우저에서
 저절로 열립니다. Claude 탭에서는 사용자가 정한 `BROWSER`를 쓰지 않습니다.
 
 ## 알려 주는 것
@@ -146,16 +146,23 @@ PermissionRequest, PostToolUse, Stop, StopFailure, SessionEnd)이 들어 있고,
 - **arm64**, RenkuOS CI 이미지 hrev60072+2419, QEMU, nodejs_bin 24.21.0-4:
   준비, 답변 대기, 승인, 완료, Alt-T(프로젝트 폴더의 셸).
 
-2026-12-25, R oca 1.2.0, **arm64**, RenkuOS CI 이미지 hrev60072+2419, QEMU,
-패키지 저장소의 R Chromium 154.0.8036.0-35와 claude_code 2.1.112-2, 계정 없이:
-Claude 탭에서 시작한 로그인이 **R Chromium으로 로그인**을 켜면 R Chromium에서
-(`BROWSER`로, 그리고 보여 준 URL을 클릭해서), 끄면 WebPositive에서 Claude 로그인
-페이지를 열었습니다. "Continue with Google"은 Google 이메일 페이지까지 갔고, 없는
-주소를 넣자 "This browser or app may not be secure"가 나왔습니다(설정이 꺼져 있는
-이유). R Chromium이 localhost의 Claude Code 콜백에 닿았고 Claude Code가 코드를
-받았습니다(지어낸 코드라 교환은 예상대로 400 오류로 끝남). 어떤 링크가 어디로
-가는지의 호스트 테스트: `c++ -Isrc tests/link_rules_test.cpp src/LinkRules.cpp
-&& ./a.out`.
+2026-12-25, R oca 1.2.0과 claude_code 2.1.112-2, QEMU, 계정 없이, 기본 설정으로:
+
+- **arm64**(RenkuOS CI 이미지 hrev60072+2419, R Chromium 154.0.8036.0-38)와
+  **x86_64**(RenkuOS hrev60072+221, R Chromium 154.0.8036.0-29): Claude 탭에서
+  시작한 로그인이 R Chromium에서 Claude 로그인 페이지를 열었습니다. "Continue
+  with Google"에 없는 주소를 넣자 Google이 "Couldn't find this account"라고
+  답했습니다(브라우저가 막히지 않음). R Chromium이 localhost의 Claude Code 콜백에
+  닿았고 Claude Code가 코드를 받았습니다(지어낸 코드라 교환은 예상대로 400 오류로
+  끝남). arm64에서는 보여 준 URL 클릭도 R Chromium을 열었고, **R Chromium으로
+  로그인**을 끄면 WebPositive에서 열렸습니다.
+- **x86_gcc2**(VAIO P 이미지 2026.12.15-2, R Chromium 114.0.5735.199-35):
+  Claude Code가 하듯 `"R oca" <로그인 URL>`을 실행하자 바로 끝나고 R Chromium
+  실행기로 페이지가 열렸습니다. Claude Code 자체와 Google 페이지는 거기서 해 보지
+  않았습니다(VM 디스크가 모자람).
+
+어떤 링크가 어디로 가는지의 호스트 테스트: `c++ -Isrc tests/link_rules_test.cpp
+src/LinkRules.cpp && ./a.out`.
 
 ## 라이선스
 

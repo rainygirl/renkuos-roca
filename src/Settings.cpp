@@ -35,7 +35,7 @@ Settings::Settings()
 	frame(80, 60, 80 + 980, 60 + 620),
 	listWidth(200),
 	selected(-1),
-	signInWithRChromium(false),
+	signInWithRChromium(true),
 	allLinksInRChromium(false)
 {
 }

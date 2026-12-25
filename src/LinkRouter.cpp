@@ -13,7 +13,7 @@
 #include <stdlib.h>
 
 
-bool gSignInWithRChromium = false;
+bool gSignInWithRChromium = true;
 bool gAllLinksInRChromium = false;
 
 
@@ -26,13 +26,19 @@ FindRChromium(entry_ref* ref)
 	}
 
 	// Where the signature is not known to the system: the packages put the
-	// launcher in apps/RChromium, the x86 installer on the Desktop.
+	// launcher in apps/RChromium, the x86 installer on the Desktop. The
+	// launcher is "R Chromium" in the arm64 and x86_64 packages, but
+	// rchromium.sh in rchromium_x86, whose "R Chromium" is the browser
+	// itself, which wants the launcher's settings: so rchromium.sh first.
 	static const struct {
 		directory_which	directory;
 		const char*		leaf;
 	} kPlaces[] = {
+		{ B_SYSTEM_APPS_DIRECTORY, "RChromium/rchromium.sh" },
 		{ B_SYSTEM_APPS_DIRECTORY, "RChromium/R Chromium" },
+		{ B_USER_NONPACKAGED_DIRECTORY, "apps/RChromium/rchromium.sh" },
 		{ B_USER_NONPACKAGED_DIRECTORY, "apps/RChromium/R Chromium" },
+		{ B_SYSTEM_NONPACKAGED_DIRECTORY, "apps/RChromium/rchromium.sh" },
 		{ B_SYSTEM_NONPACKAGED_DIRECTORY, "apps/RChromium/R Chromium" },
 		{ B_DESKTOP_DIRECTORY, "R Chromium" },
 		{ B_SYSTEM_BIN_DIRECTORY, "rchromium" },

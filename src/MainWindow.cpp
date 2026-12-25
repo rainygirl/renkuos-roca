@@ -85,9 +85,10 @@ MainWindow::MainWindow(const Settings& settings, const BString& claudeSettings)
 	project->AddItem(Item(T("Previous tab"), kMsgPreviousTab, B_LEFT_ARROW,
 		B_COMMAND_KEY));
 	project->AddSeparatorItem();
-	// WebPositive cannot sign in to Google. Off by default while Google
-	// still refuses R Chromium too ("This browser or app may not be
-	// secure", R Chromium 154.0.8036.0-35, 2026-12-25).
+	// WebPositive cannot sign in to Google (nor get past claude.ai's
+	// Cloudflare check). On by default: Google lets R Chromium sign in from
+	// its packages 154.0.8036.0-38 (arm64), -29 (x86_64) and
+	// 114.0.5735.199-35 (x86_gcc2) on.
 	fSignInItem = Item(T("Sign in with R Chromium"), kMsgSignInWithRChromium);
 	fSignInItem->SetMarked(fSettings.signInWithRChromium);
 	gSignInWithRChromium = fSettings.signInWithRChromium;

@@ -224,7 +224,10 @@ private:
 			void				_UpdateScrollBarRange();
 			void				_SecondaryMouseButtonDropped(BMessage* message);
 			void				_DoSecondaryMouseDropAction(BMessage* message);
-			void				_DoFileDrop(entry_ref &ref);
+			void				_DoFileDrop(BMessage* message);
+			void				_PasteText(const char* text,
+									int32 numBytes);
+			void				_TakeDrop();
 
 			void				_SynchronizeWithTextBuffer(
 									int32 visibleDirtyTop,

@@ -18,6 +18,8 @@
 
 #include "TermView.h"
 
+#include "ShellQuote.h"
+
 #include <stdlib.h>
 #include <string.h>
 #include <termios.h>
@@ -903,14 +905,7 @@ TermView::Paste(BClipboard *clipboard)
 		ssize_t numBytes;
 		if (clipMsg->FindData("text/plain", B_MIME_TYPE,
 				(const void**)&text, &numBytes) == B_OK ) {
-			bool useBracketedPaste = fTextBuffer->IsMode(MODE_BRACKETED_PASTE);
-			if (useBracketedPaste)
-				fShell->Write(BEGIN_BRACKETED_PASTE_CODE, strlen(BEGIN_BRACKETED_PASTE_CODE));
-
-			_WritePTY(text, numBytes);
-
-			if (useBracketedPaste)
-				fShell->Write(END_BRACKETED_PASTE_CODE, strlen(END_BRACKETED_PASTE_CODE));
+			_PasteText(text, numBytes);
 		}
 
 		clipboard->Unlock();
@@ -1669,16 +1664,17 @@ TermView::MessageReceived(BMessage *message)
 				return;
 			}
 
-			_DoFileDrop(ref);
-
-			while (message->FindRef("refs", i++, &ref) == B_OK) {
-				_WritePTY(" ", 1);
-				_DoFileDrop(ref);
-			}
+			// R oca: the paths, quoted for the shell, as one paste (so
+			// Claude Code sees a dropped picture as one), then a space; no
+			// Enter. The window comes forward to type the rest.
+			_DoFileDrop(message);
+			_TakeDrop();
 			return;
 		} else if (message->FindData("text/plain", B_MIME_TYPE,
 				(const void **)&text, &numBytes) == B_OK) {
-			_WritePTY(text, numBytes);
+			// R oca: dropped text goes in as a paste, as Alt-V does.
+			_PasteText(text, numBytes);
+			_TakeDrop();
 			return;
 		}
 	}
@@ -1688,15 +1684,9 @@ TermView::MessageReceived(BMessage *message)
 		case B_REFS_RECEIVED:
 		{
 			// handle refs if they weren't dropped
-			int32 i = 0;
-			if (message->FindRef("refs", i++, &ref) == B_OK) {
-				_DoFileDrop(ref);
-
-				while (message->FindRef("refs", i++, &ref) == B_OK) {
-					_WritePTY(" ", 1);
-					_DoFileDrop(ref);
-				}
-			} else
+			if (message->FindRef("refs", 0, &ref) == B_OK)
+				_DoFileDrop(message);
+			else
 				BView::MessageReceived(message);
 			break;
 		}
@@ -2235,16 +2225,59 @@ TermView::_DoSecondaryMouseDropAction(BMessage* message)
 }
 
 
-//! Gets dropped file full path and display it at cursor position.
+/*!	R oca: types the full paths of the message's refs at the cursor, each
+	quoted for the shell (ShellQuote), separated by spaces, as one paste,
+	then a space. No Enter.
+*/
 void
-TermView::_DoFileDrop(entry_ref& ref)
+TermView::_DoFileDrop(BMessage* message)
 {
-	BEntry ent(&ref);
-	BPath path(&ent);
-	BString string(path.Path());
+	BString paths;
+	entry_ref ref;
+	for (int32 i = 0; message->FindRef("refs", i, &ref) == B_OK; i++) {
+		BPath path;
+		if (BEntry(&ref).GetPath(&path) != B_OK)
+			continue;
+		if (paths.Length() > 0)
+			paths += " ";
+		paths += ShellQuote(path.Path()).c_str();
+	}
+	if (paths.Length() == 0)
+		return;
 
-	string.CharacterEscape(kShellEscapeCharacters, '\\');
-	_WritePTY(string.String(), string.Length());
+	_PasteText(paths.String(), paths.Length());
+	_WritePTY(" ", 1);
+}
+
+
+/*!	R oca: writes text as a paste: inside the bracketed paste codes when the
+	program in the terminal asked for them (shells, Claude Code), so it is
+	taken as text and not as keys.
+*/
+void
+TermView::_PasteText(const char* text, int32 numBytes)
+{
+	bool useBracketedPaste = fTextBuffer->IsMode(MODE_BRACKETED_PASTE);
+	if (useBracketedPaste)
+		fShell->Write(BEGIN_BRACKETED_PASTE_CODE, strlen(BEGIN_BRACKETED_PASTE_CODE));
+
+	_WritePTY(text, numBytes);
+
+	if (useBracketedPaste)
+		fShell->Write(END_BRACKETED_PASTE_CODE, strlen(END_BRACKETED_PASTE_CODE));
+}
+
+
+/*!	R oca: after a drop, the window comes forward and the terminal takes the
+	keyboard, so what follows the dropped text can be typed at once.
+*/
+void
+TermView::_TakeDrop()
+{
+	if (Window() != NULL)
+		Window()->Activate(true);
+	MakeFocus(true);
+	_ScrollTo(0, true);
 }
 
 

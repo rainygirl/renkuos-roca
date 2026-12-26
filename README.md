@@ -42,7 +42,7 @@ On a workstation with Docker and the RenkuOS build containers:
 
 ```sh
 tools/cross-build.sh x86_64      # or arm64, x86_gcc2
-tools/make-hpkg.sh x86_64        # dist/roca-1.2.0-1-x86_64.hpkg
+tools/make-hpkg.sh x86_64        # dist/roca-1.3.0-1-x86_64.hpkg
 ```
 
 On RenkuOS itself, with `haiku_devel` installed, `make` builds it too (on a
@@ -63,6 +63,14 @@ gcc2 hybrid, `setarch x86 make`).
   still running in it.
 - **Alt-→ / Alt-←** switch tabs. **Alt-C** copies the selected text, **Alt-V**
   pastes, **Alt-A** selects all.
+- **Drop files on the terminal** to type their paths at the cursor: full
+  paths, quoted for the shell where needed (`'/boot/home/my shot.png'`), with
+  a space after them and no Enter. Dropped text (from StyledEdit or a
+  browser) goes in as a paste, as with Alt-V. This works in the Claude tab
+  too: drop a screenshot on it and Claude Code attaches the picture as
+  `[Image #1]`. (Claude Code 2.1.112 does that only for a path without
+  spaces or quotes, such as Screenshot's own `screenshot1.png`; any other
+  path stays text, which Claude can still read.)
 - **A click on a URL** opens it in the browser, also when it runs over several
   lines. Sign-in pages open in R Chromium (see below; **Project > Sign in
   with R Chromium**); **Project > Open all links in R Chromium** sends every
@@ -172,8 +180,22 @@ default settings:
   the page in R Chromium through its launcher. Claude Code itself and the
   Google page were not tried there (the VM's disk is too small for both).
 
-The host test of which links go where:
-`c++ -Isrc tests/link_rules_test.cpp src/LinkRules.cpp && ./a.out`.
+2026-12-26, R oca 1.3.0, in QEMU, files dragged from Tracker and text from
+StyledEdit with the mouse:
+
+- **x86_64** (RenkuOS hrev60072+221, Claude Code 2.1.112 on nodejs20): a
+  screenshot dropped on the Claude tab became `[Image #1]` and the window
+  took the keyboard; two lines of text dropped there stayed in the prompt,
+  not sent. In a shell tab: `it's a "shot".txt` in a folder with a space
+  came out as `'/boot/home/drop test/it'\''s a "shot".txt'` and `ls -l`
+  found it; three files at once; text.
+- **x86_gcc2** (VAIO P image 2026.12.15-2): the same in a shell tab.
+- **arm64** (RenkuOS CI image hrev60072+2419): the same as on x86_64, Claude
+  Code 2.1.112 on nodejs_bin 24.21.0-4.
+
+The host tests (which links go where; how a dropped path is quoted):
+`c++ -Isrc tests/link_rules_test.cpp src/LinkRules.cpp && ./a.out`,
+`c++ -Isrc tests/shell_quote_test.cpp src/ShellQuote.cpp && ./a.out`.
 
 ## License
 

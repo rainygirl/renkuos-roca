@@ -42,7 +42,7 @@ Docker와 RenkuOS 빌드 컨테이너가 있는 작업용 컴퓨터에서:
 
 ```sh
 tools/cross-build.sh x86_64      # 또는 arm64, x86_gcc2
-tools/make-hpkg.sh x86_64        # dist/roca-1.2.0-1-x86_64.hpkg
+tools/make-hpkg.sh x86_64        # dist/roca-1.3.0-1-x86_64.hpkg
 ```
 
 RenkuOS에서 `haiku_devel`이 설치되어 있으면 `make`로도 빌드됩니다(gcc2
@@ -61,6 +61,14 @@ RenkuOS에서 `haiku_devel`이 설치되어 있으면 `make`로도 빌드됩니�
   클릭, **Alt-W**로 닫습니다. 그 탭에서 프로그램이 아직 돌고 있으면 먼저 묻습니다.
 - **Alt-→ / Alt-←**로 탭을 옮겨 다닙니다. **Alt-C**는 선택한 글자를
   복사하고, **Alt-V**는 붙여넣고, **Alt-A**는 모두 선택합니다.
+- **파일을 터미널에 끌어다 놓으면** 커서 자리에 경로가 입력됩니다. 전체
+  경로이고, 필요하면 셸에 맞게 따옴표로 감싸며(`'/boot/home/my shot.png'`), 뒤에
+  공백 하나를 붙이고 Enter는 누르지 않습니다. 끌어다 놓은 글(StyledEdit나
+  브라우저에서)은 Alt-V처럼 붙여넣기로 들어갑니다. Claude 탭에서도 됩니다.
+  스크린샷을 놓으면 Claude Code가 그림을 `[Image #1]`로 붙입니다. (Claude Code
+  2.1.112는 Screenshot이 만드는 `screenshot1.png`처럼 공백이나 따옴표가 없는
+  경로만 그렇게 하고, 다른 경로는 글로 남습니다. 그래도 Claude가 그 파일을 읽을
+  수 있습니다.)
 - **URL을 클릭하면** 브라우저가 열립니다. 여러 줄에 걸친 URL도 됩니다.
   로그인 페이지는 R Chromium에서 열리고(아래 참고, **프로젝트 > R Chromium으로
   로그인**), **프로젝트 > 모든 링크를 R Chromium으로 열기**를 켜면 모든 링크가
@@ -161,8 +169,22 @@ PermissionRequest, PostToolUse, Stop, StopFailure, SessionEnd)이 들어 있고,
   실행기로 페이지가 열렸습니다. Claude Code 자체와 Google 페이지는 거기서 해 보지
   않았습니다(VM 디스크가 모자람).
 
-어떤 링크가 어디로 가는지의 호스트 테스트: `c++ -Isrc tests/link_rules_test.cpp
-src/LinkRules.cpp && ./a.out`.
+2026-12-26, R oca 1.3.0, QEMU, Tracker의 파일과 StyledEdit의 글을 마우스로
+끌어다 놓아서:
+
+- **x86_64**(RenkuOS hrev60072+221, nodejs20 위의 Claude Code 2.1.112): Claude
+  탭에 놓은 스크린샷이 `[Image #1]`이 되었고 창이 키보드를 받았습니다. 거기에
+  놓은 두 줄짜리 글은 보내지지 않고 입력란에 남았습니다. 셸 탭에서는 공백이 든
+  폴더의 `it's a "shot".txt`가
+  `'/boot/home/drop test/it'\''s a "shot".txt'`로 입력되었고 `ls -l`이 그
+  파일을 찾았습니다. 파일 세 개를 한꺼번에, 글도 확인했습니다.
+- **x86_gcc2**(VAIO P 이미지 2026.12.15-2): 셸 탭에서 같은 것을 확인했습니다.
+- **arm64**(RenkuOS CI 이미지 hrev60072+2419): nodejs_bin 24.21.0-4 위의 Claude Code
+  2.1.112로 x86_64와 같은 것을 확인했습니다.
+
+호스트 테스트(어떤 링크가 어디로 가는지, 끌어다 놓은 경로를 어떻게 따옴표로
+감싸는지): `c++ -Isrc tests/link_rules_test.cpp src/LinkRules.cpp && ./a.out`,
+`c++ -Isrc tests/shell_quote_test.cpp src/ShellQuote.cpp && ./a.out`.
 
 ## 라이선스
 

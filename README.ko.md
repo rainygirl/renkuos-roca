@@ -42,7 +42,7 @@ Docker와 RenkuOS 빌드 컨테이너가 있는 작업용 컴퓨터에서:
 
 ```sh
 tools/cross-build.sh x86_64      # 또는 arm64, x86_gcc2
-tools/make-hpkg.sh x86_64        # dist/roca-1.4.0-1-x86_64.hpkg
+tools/make-hpkg.sh x86_64        # dist/roca-1.4.1-1-x86_64.hpkg
 ```
 
 RenkuOS에서 `haiku_devel`이 설치되어 있으면 `make`로도 빌드됩니다(gcc2
@@ -57,7 +57,8 @@ RenkuOS에서 `haiku_devel`이 설치되어 있으면 `make`로도 빌드됩니�
 - **첫 탭 Claude**는 프로젝트 폴더에서 `claude`를 실행합니다. 그 폴더에서
   Claude Code와 나눈 대화가 있으면 마지막 대화를 이어갑니다(`claude --continue`).
   그래서 R oca를 다시 켜거나 재부팅해도 대화가 사라지지 않습니다. 처음이면 새
-  대화로 시작합니다. Claude가 끝나면 그 탭은 같은 폴더의 셸이 됩니다.
+  대화로 시작합니다. Claude가 끝나면 그 탭은 같은 폴더의 셸이 되고, 거기서
+  `claude`를 다시 켜도 R oca가 계속 상태를 지켜봅니다.
   **프로젝트 > 새 Claude 탭**(Shift-Alt-T)으로 하나 더 켤 수 있고, 첫 탭이 돌고
   있으면 새 대화로 시작합니다.
 - **+** 또는 **Alt-T**는 프로젝트 폴더에서 셸을 엽니다. 탭의 **×**, 가운데 버튼

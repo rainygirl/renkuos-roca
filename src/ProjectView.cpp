@@ -288,6 +288,12 @@ ProjectView::AddSession(bool claude)
 	// and `claude --continue` is one line away. ROCA_PROJECT tells the hooks
 	// whose Claude it is.
 	//
+	// `claude` in that tab is a shell function that adds R oca's settings
+	// (the hooks) and BROWSER, exported with `export -f` together with
+	// ROCA_PROJECT, so the shell the tab falls back to (exec bash -l) has it
+	// too: a claude started there again by hand still tells R oca what it
+	// does. Shell tabs ("+") do not get it.
+	//
 	// The project's first Claude tab picks up the last conversation in its
 	// folder (`claude --continue`), so a reboot or a restart of R oca does
 	// not lose it. Claude Code keeps conversations as
@@ -316,9 +322,10 @@ ProjectView::AddSession(bool claude)
 			// It opens its login page with $BROWSER (xdg-open otherwise,
 			// which Haiku does not have): R oca, which sends it to R
 			// Chromium or the default browser as the settings say.
-			<< "\troca_claude() { BROWSER=" << ShellQuote(_AppPath())
-			<< " FORCE_HYPERLINK=1 claude --settings "
-			<< ShellQuote(fClaudeSettings) << " \"$@\"; }\n";
+			<< "\tclaude() { BROWSER=" << ShellQuote(_AppPath())
+			<< " FORCE_HYPERLINK=1 command claude --settings "
+			<< ShellQuote(fClaudeSettings) << " \"$@\"; }\n"
+			<< "\texport -f claude\n";
 		if (resume) {
 			script
 				<< "\troca_d=$(pwd -P | sed 's/[^a-zA-Z0-9]/-/g')\n"
@@ -332,20 +339,18 @@ ProjectView::AddSession(bool claude)
 				<< "\tif [ -e \"$1\" ]; then\n"
 				<< "\t\tset --\n"
 				<< "\t\troca_t=$SECONDS\n"
-				<< "\t\troca_claude --continue"
-				<< " || { [ $((SECONDS - roca_t)) -lt 60 ] && roca_claude; }\n"
+				<< "\t\tclaude --continue"
+				<< " || { [ $((SECONDS - roca_t)) -lt 60 ] && claude; }\n"
 				<< "\t\tunset roca_t\n"
 				<< "\telse\n"
 				<< "\t\tset --\n"
-				<< "\t\troca_claude\n"
+				<< "\t\tclaude\n"
 				<< "\tfi\n";
 		} else
-			script << "\troca_claude\n";
-		script << "\tunset -f roca_claude\n"
-			<< "else\n"
+			script << "\tclaude\n";
+		script << "else\n"
 			<< "\techo " << ShellQuote(missing) << "\n"
 			<< "fi\n"
-			<< "unset ROCA_PROJECT\n"
 			<< "exec /bin/bash -l\n";
 	}
 	const char* claudeArgs[] = { "/bin/bash", "-l", "-c", script.String(),

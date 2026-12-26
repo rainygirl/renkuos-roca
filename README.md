@@ -42,7 +42,7 @@ On a workstation with Docker and the RenkuOS build containers:
 
 ```sh
 tools/cross-build.sh x86_64      # or arm64, x86_gcc2
-tools/make-hpkg.sh x86_64        # dist/roca-1.3.0-1-x86_64.hpkg
+tools/make-hpkg.sh x86_64        # dist/roca-1.4.0-1-x86_64.hpkg
 ```
 
 On RenkuOS itself, with `haiku_devel` installed, `make` builds it too (on a
@@ -54,10 +54,12 @@ gcc2 hybrid, `setarch x86 make`).
   dropped on R oca's icon or given on the command line: `"R oca" ~/src/app`.
 - **A project's tabs open the first time you select it**, not at start-up:
   one Claude Code per project at once would be a lot for a small machine.
-- **The first tab, Claude**, runs `claude` in the project's folder. When
-  Claude exits the tab becomes a shell there (`claude --continue` picks the
-  conversation up again). **Project > New Claude tab** (Shift-Alt-T) starts
-  another.
+- **The first tab, Claude**, runs `claude` in the project's folder. If
+  Claude Code has talked in that folder before, it picks up the last
+  conversation (`claude --continue`), so a restart or a reboot does not lose
+  it; the first time it starts a new one. When Claude exits the tab becomes
+  a shell there. **Project > New Claude tab** (Shift-Alt-T) starts another,
+  with a new conversation while the first is running.
 - **+** or **Alt-T** opens a shell in the project's folder. **×** on a tab, a
   middle click, or **Alt-W** closes it; you are asked first if a program is
   still running in it.

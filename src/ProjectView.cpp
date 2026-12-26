@@ -287,6 +287,23 @@ ProjectView::AddSession(bool claude)
 	// user's, and falls back to that shell when claude exits: the tab stays,
 	// and `claude --continue` is one line away. ROCA_PROJECT tells the hooks
 	// whose Claude it is.
+	//
+	// The project's first Claude tab picks up the last conversation in its
+	// folder (`claude --continue`), so a reboot or a restart of R oca does
+	// not lose it. Claude Code keeps conversations as
+	// ~/.claude/projects/<folder, every non-alphanumeric as ->/<id>.jsonl
+	// (past 200 characters the name is cut and a hash added); with none there
+	// it starts a new one. If --continue still fails at once ("No
+	// conversation found to continue"), a new one starts. A second Claude
+	// tab beside a running one starts a new conversation.
+	bool resume = false;
+	if (claude) {
+		resume = true;
+		for (size_t i = 0; i < fSessions.size(); i++) {
+			if (fSessions[i].claude)
+				resume = false;
+		}
+	}
 	BString script;
 	if (claude) {
 		BString missing(T("Claude Code is not installed. See "
@@ -297,9 +314,32 @@ ProjectView::AddSession(bool claude)
 			// It opens its login page with $BROWSER (xdg-open otherwise,
 			// which Haiku does not have): R oca, which sends it to R
 			// Chromium or the default browser as the settings say.
-			<< "\tBROWSER=" << ShellQuote(_AppPath())
+			<< "\troca_claude() { BROWSER=" << ShellQuote(_AppPath())
 			<< " FORCE_HYPERLINK=1 claude --settings "
-			<< ShellQuote(fClaudeSettings) << "\n"
+			<< ShellQuote(fClaudeSettings) << " \"$@\"; }\n";
+		if (resume) {
+			script
+				<< "\troca_d=$(pwd -P | sed 's/[^a-zA-Z0-9]/-/g')\n"
+				<< "\troca_p=${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects\n"
+				<< "\tif [ ${#roca_d} -gt 200 ]; then\n"
+				<< "\t\tset -- \"$roca_p/${roca_d:0:200}\"-*/*.jsonl\n"
+				<< "\telse\n"
+				<< "\t\tset -- \"$roca_p/$roca_d\"/*.jsonl\n"
+				<< "\tfi\n"
+				<< "\tunset roca_d roca_p\n"
+				<< "\tif [ -e \"$1\" ]; then\n"
+				<< "\t\tset --\n"
+				<< "\t\troca_t=$SECONDS\n"
+				<< "\t\troca_claude --continue"
+				<< " || { [ $((SECONDS - roca_t)) -lt 5 ] && roca_claude; }\n"
+				<< "\t\tunset roca_t\n"
+				<< "\telse\n"
+				<< "\t\tset --\n"
+				<< "\t\troca_claude\n"
+				<< "\tfi\n";
+		} else
+			script << "\troca_claude\n";
+		script << "\tunset -f roca_claude\n"
 			<< "else\n"
 			<< "\techo " << ShellQuote(missing) << "\n"
 			<< "fi\n"

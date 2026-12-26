@@ -293,9 +293,11 @@ ProjectView::AddSession(bool claude)
 	// not lose it. Claude Code keeps conversations as
 	// ~/.claude/projects/<folder, every non-alphanumeric as ->/<id>.jsonl
 	// (past 200 characters the name is cut and a hash added); with none there
-	// it starts a new one. If --continue still fails at once ("No
-	// conversation found to continue"), a new one starts. A second Claude
-	// tab beside a running one starts a new conversation.
+	// it starts a new one. If --continue still fails within a minute ("No
+	// conversation found to continue": node takes some 9 s to start and say
+	// so in QEMU, more on a slow machine), a new one starts; /exit ends with
+	// 0 and never does. A second Claude tab beside a running one starts a
+	// new conversation.
 	bool resume = false;
 	if (claude) {
 		resume = true;
@@ -331,7 +333,7 @@ ProjectView::AddSession(bool claude)
 				<< "\t\tset --\n"
 				<< "\t\troca_t=$SECONDS\n"
 				<< "\t\troca_claude --continue"
-				<< " || { [ $((SECONDS - roca_t)) -lt 5 ] && roca_claude; }\n"
+				<< " || { [ $((SECONDS - roca_t)) -lt 60 ] && roca_claude; }\n"
 				<< "\t\tunset roca_t\n"
 				<< "\telse\n"
 				<< "\t\tset --\n"

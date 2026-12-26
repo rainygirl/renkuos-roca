@@ -185,6 +185,11 @@ PermissionRequest, PostToolUse, Stop, StopFailure, SessionEnd)이 들어 있고,
 - **arm64**(RenkuOS CI 이미지 hrev60072+2419): nodejs_bin 24.21.0-4 위의 Claude Code
   2.1.112로 x86_64와 같은 것을 확인했습니다.
 
+2026-12-26, R oca 1.4.0, x86_64(RenkuOS hrev60072+221) QEMU, claude_code
+2.1.112-3과 대역 API: R oca를 끄고 다시 켜자 프로젝트의 Claude 탭이
+`claude --continue`로 이전 대화를 보여 주었고, 경로에 공백이 있는 폴더도
+같았습니다. 대화가 없던 폴더와 두 번째 Claude 탭은 새 대화로 시작했습니다.
+
 호스트 테스트(어떤 링크가 어디로 가는지, 끌어다 놓은 경로를 어떻게 따옴표로
 감싸는지): `c++ -Isrc tests/link_rules_test.cpp src/LinkRules.cpp && ./a.out`,
 `c++ -Isrc tests/shell_quote_test.cpp src/ShellQuote.cpp && ./a.out`.

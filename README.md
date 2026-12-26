@@ -195,6 +195,12 @@ StyledEdit with the mouse:
 - **arm64** (RenkuOS CI image hrev60072+2419): the same as on x86_64, Claude
   Code 2.1.112 on nodejs_bin 24.21.0-4.
 
+2026-12-26, R oca 1.4.0 on x86_64 (RenkuOS hrev60072+221) in QEMU with
+claude_code 2.1.112-3 and the stand-in API: after R oca was quit and
+started again, the project's Claude tab ran `claude --continue` and showed
+the earlier conversation, also for a folder whose path has a space; a
+folder with no conversations and a second Claude tab started a new one.
+
 The host tests (which links go where; how a dropped path is quoted):
 `c++ -Isrc tests/link_rules_test.cpp src/LinkRules.cpp && ./a.out`,
 `c++ -Isrc tests/shell_quote_test.cpp src/ShellQuote.cpp && ./a.out`.
